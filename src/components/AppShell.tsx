@@ -1,0 +1,146 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Download,
+  HelpCircle,
+  Home,
+  PlusSquare,
+  Search,
+  User as UserIcon,
+} from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { usePWAInstall } from '@/hooks/usePWAInstall';
+import { cn } from '@/lib/utils';
+
+export function AppShell({
+  children,
+  cityLabel,
+}: {
+  children: React.ReactNode;
+  cityLabel?: string;
+}) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const { isInstallable, promptInstall } = usePWAInstall();
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFA] pb-20 dark:bg-[#09090B]">
+      {/* Barra superior minimalista estilo Instagram */}
+      <header className="sticky top-0 z-30 border-b border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#09090B]/95">
+        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ig-gradient text-xs font-extrabold text-white shadow-sm">
+              FO
+            </span>
+            <div className="leading-tight">
+              <span className="block text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                FazOfertas
+              </span>
+              {cityLabel ? (
+                <span className="block text-[11px] font-medium text-[#E1306C]">
+                  {cityLabel}
+                </span>
+              ) : null}
+            </div>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            {isInstallable ? (
+              <button
+                type="button"
+                onClick={() => {
+                  void promptInstall();
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-[#DBDBDB] px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <Download className="h-3.5 w-3.5 text-[#E1306C]" />
+                App
+              </button>
+            ) : null}
+
+            <Link
+              href={user ? '/account' : '/login'}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition',
+                user
+                  ? 'border border-[#DBDBDB] bg-white text-zinc-900 hover:bg-zinc-50 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100'
+                  : 'bg-ig-gradient text-white shadow-sm hover:opacity-90'
+              )}
+            >
+              <UserIcon className="h-3.5 w-3.5" />
+              {user ? 'Minha Conta' : 'Entrar'}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Conteúdo centralizado mobile-first */}
+      <main className="mx-auto max-w-lg">{children}</main>
+
+      {/* Barra inferior fixa estilo Instagram */}
+      <nav
+        aria-label="Navegação principal"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#09090B]/95"
+      >
+        <div className="mx-auto grid h-14 max-w-lg grid-cols-5 items-center">
+          <Link
+            href="/"
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
+              pathname === '/' || pathname.startsWith('/cidade')
+                ? 'text-[#E1306C]'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+            )}
+          >
+            <Home className="h-5 w-5" />
+            <span>Home</span>
+          </Link>
+
+          <Link
+            href="/#buscar"
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            <Search className="h-5 w-5" />
+            <span>Buscar</span>
+          </Link>
+
+          <Link
+            href="/account?new=1"
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#E1306C]"
+          >
+            <PlusSquare className="h-6 w-6" />
+            <span>Publicar</span>
+          </Link>
+
+          <Link
+            href="/como-funciona"
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
+              pathname === '/como-funciona'
+                ? 'text-[#E1306C]'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+            )}
+          >
+            <HelpCircle className="h-5 w-5" />
+            <span>Como Funciona</span>
+          </Link>
+
+          <Link
+            href="/account"
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
+              pathname === '/account' || pathname === '/login'
+                ? 'text-[#E1306C]'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+            )}
+          >
+            <UserIcon className="h-5 w-5" />
+            <span>Conta</span>
+          </Link>
+        </div>
+      </nav>
+    </div>
+  );
+}

@@ -1,0 +1,80 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Coleção de usuários: cliente pode ler apenas seu próprio perfil.
+    // Campo 'subscription' é totalmente protegido contra escrita pelo cliente.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && (
+          !('subscription' in request.resource.data)
+          || (
+            request.resource.data.subscription.keys().hasOnly(['status', 'planPrice'])
+            && request.resource.data.subscription.status == 'none'
+            && request.resource.data.subscription.planPrice == 30
+          )
+        );
+
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'uid',
+          'subscription',
+          'createdAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Coleção de ofertas:
+    // Leitura pública apenas para ofertas ativas, de anunciante não bloqueado e não expiradas.
+    // O dono também pode ler suas próprias ofertas (ativas, expiradas ou pausadas).
+    // Toda criação, edição ou exclusão é feita via Server Actions / Admin SDK.
+    match /offers/{offerId} {
+      allow read: if (
+        resource.data.status == 'active'
+        && resource.data.isOwnerBlocked == false
+        && resource.data.expiresAt > request.time
+      ) || (
+        isSignedIn() && request.auth.uid == resource.data.ownerId
+      );
+
+      allow write: if false;
+    }
+
+    // Recibos de pagamento do MercadoPago (escrita apenas pelo webhook via Admin SDK)
+    match /payments/{paymentId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Cache interno de buscas semânticas (somente servidor via Admin SDK)
+    match /searchCache/{docId} {
+      allow read, write: if false;
+    }
+
+    // Mensagens enviadas pelo Super Administrador para os usuários
+    match /adminMessages/{messageId} {
+      allow read: if isSignedIn() && (
+        resource.data.targetType == 'all'
+        || resource.data.targetUserId == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    // Bloqueia qualquer outra coleção por padrão
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

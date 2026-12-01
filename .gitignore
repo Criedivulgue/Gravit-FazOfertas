@@ -1,0 +1,35 @@
+# Dependências
+/node_modules
+/.pnp
+.pnp.*
+
+# Build e cache Next.js
+/.next/
+/out/
+/build
+
+# Variáveis de ambiente locais (mantém .env.local.example versionado)
+.env
+.env*.local
+!.env.local.example
+
+# Firebase / Google Cloud local cache e logs
+/.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+*.pem
+serviceAccountKey*.json
+
+# TypeScript / Testes
+*.tsbuildinfo
+next-env.d.ts
+/coverage
+
+# Logs e Sistema Operacional
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
