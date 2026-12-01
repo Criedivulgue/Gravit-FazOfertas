@@ -42,7 +42,8 @@ export function SubscriptionCard({
   getIdToken,
   onPaymentCompleted,
 }: SubscriptionCardProps) {
-  const mpPublicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY || '';
+  const rawMpPublicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY || '';
+  const mpPublicKey = rawMpPublicKey === 'PENDENTE' ? '' : rawMpPublicKey;
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutTab, setCheckoutTab] = useState<'brick' | 'pro'>(
     mpPublicKey ? 'brick' : 'pro'

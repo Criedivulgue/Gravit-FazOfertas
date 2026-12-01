@@ -2,22 +2,31 @@ import { genkit, z } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { OFFER_CATEGORIES } from '@/lib/offers/constants';
 
-const SemanticExpansionSchema = z.object({
-  keywords: z
+const HybridSearchExpansionSchema = z.object({
+  searchTerms: z
     .array(z.string())
-    .describe('Palavras-chave, produtos, pratos ou sinônimos relevantes em português (sem acentos preferencialmente).'),
+    .describe(
+      'Exatamente 2 termos curtos e objetivos para buscar produtos reais no Mercado Livre Brasil.'
+    ),
+  intentTags: z
+    .array(z.string())
+    .describe(
+      'Até 8 palavras-chave semânticas curtas (preferencialmente sem acentos) para encontrar ofertas locais equivalentes no Firestore.'
+    ),
   categories: z
     .array(z.string())
-    .describe('Categorias do FazOfertas que mais combinam com a intenção da busca.'),
-  explanation: z
+    .describe('Até 3 categorias do FazOfertas compatíveis com a intenção.'),
+  assistantTip: z
     .string()
-    .describe('Frase curta de no máximo 1 linha explicando por que essas ofertas combinam com a busca do usuário.'),
+    .describe(
+      '1 frase curta e amigável explicando os resultados exibidos em português.'
+    ),
 });
 
-export type SemanticExpansion = z.infer<typeof SemanticExpansionSchema>;
+export type HybridSearchExpansion = z.infer<typeof HybridSearchExpansionSchema>;
 
 interface CacheEntry {
-  value: SemanticExpansion;
+  value: HybridSearchExpansion;
   expiresAt: number;
 }
 
@@ -25,7 +34,7 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 200;
 const semanticCache = new Map<string, CacheEntry>();
 
-function getCached(key: string): SemanticExpansion | null {
+function getCached(key: string): HybridSearchExpansion | null {
   const entry = semanticCache.get(key);
   if (!entry) return null;
   if (Date.now() > entry.expiresAt) {
@@ -35,7 +44,7 @@ function getCached(key: string): SemanticExpansion | null {
   return entry.value;
 }
 
-function setCached(key: string, value: SemanticExpansion): void {
+function setCached(key: string, value: HybridSearchExpansion): void {
   if (semanticCache.size >= MAX_CACHE_ENTRIES) {
     const firstKey = semanticCache.keys().next().value;
     if (firstKey) semanticCache.delete(firstKey);
@@ -49,21 +58,22 @@ function setCached(key: string, value: SemanticExpansion): void {
 let aiInstance: ReturnType<typeof genkit> | null = null;
 
 function getGenkitClient() {
-  if (!process.env.GEMINI_API_KEY) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || apiKey === 'PENDENTE') {
     return null;
   }
   if (!aiInstance) {
     aiInstance = genkit({
-      plugins: [googleAI({ apiKey: process.env.GEMINI_API_KEY })],
+      plugins: [googleAI({ apiKey })],
     });
   }
   return aiInstance;
 }
 
-export async function expandSemanticSearch(
+export async function expandHybridSearchIntent(
   query: string,
   cityLabel?: string
-): Promise<SemanticExpansion | null> {
+): Promise<HybridSearchExpansion | null> {
   const normalizedKey = `${query.trim().toLowerCase()}::${(cityLabel || '').toLowerCase()}`;
   const cached = getCached(normalizedKey);
   if (cached) {
@@ -78,15 +88,20 @@ export async function expandSemanticSearch(
   try {
     const categoriesText = OFFER_CATEGORIES.join(', ');
     const cityContext = cityLabel ? ` na cidade ${cityLabel}` : ' no Brasil';
+    const modelName = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
 
     const { output } = await ai.generate({
-      model: googleAI.model('gemini-2.5-flash'),
-      output: { schema: SemanticExpansionSchema },
+      model: googleAI.model(modelName),
+      output: { schema: HybridSearchExpansionSchema },
       prompt: [
-        `Você é o motor de busca semântica do aplicativo FazOfertas (ofertas locais${cityContext}).`,
+        `Você é o motor de busca híbrida do FazOfertas (ofertas locais${cityContext} + achados do Mercado Livre).`,
         `Busca do usuário: "${query}"`,
         `Categorias disponíveis: ${categoriesText}.`,
-        'Gere até 10 palavras-chave/sinônimos curtos relacionados ao que o usuário realmente precisa comprar ou aproveitar agora, selecione até 3 categorias compatíveis da lista acima e escreva uma explicação objetiva de 1 linha em português.',
+        'Converta a intenção do usuário em:',
+        '1) searchTerms: 2 termos comerciais curtos ideais para buscar no Mercado Livre (ex: "cafeteira eletrica", "prensa francesa");',
+        '2) intentTags: até 8 palavras-chave para localizar ofertas locais parecidas no Firestore;',
+        '3) categories: até 3 categorias da lista acima;',
+        '4) assistantTip: 1 frase curta e útil explicando os achados.',
       ].join('\n'),
     });
 

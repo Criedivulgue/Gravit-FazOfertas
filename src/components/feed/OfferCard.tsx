@@ -34,7 +34,14 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
   const whatsappUrl = `https://wa.me/${offer.ownerWhatsapp}?text=${whatsappText}`;
 
   async function handleShare() {
-    const shareUrl = `https://${offer.citySlug}.${ROOT_DOMAIN}/#${offer.id}`;
+    const isCustomDomain =
+      typeof window !== 'undefined' &&
+      window.location.hostname.toLowerCase().endsWith(ROOT_DOMAIN);
+    const shareUrl = isCustomDomain
+      ? `https://${offer.citySlug}.${ROOT_DOMAIN}/#${offer.id}`
+      : typeof window !== 'undefined'
+        ? `${window.location.origin}/cidade/${offer.citySlug}#${offer.id}`
+        : `/cidade/${offer.citySlug}#${offer.id}`;
     const shareData = {
       title: `${offer.title} — ${formatBRL(offer.price)}`,
       text: `Oferta em ${offer.city}/${offer.state}: ${offer.title}`,

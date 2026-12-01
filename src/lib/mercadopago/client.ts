@@ -1,19 +1,5 @@
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
-import { ProxyAgent, setGlobalDispatcher } from 'undici';
-
-const globalForProxy = globalThis as typeof globalThis & {
-  __fazofertasProxyConfigured?: boolean;
-};
-
-function ensureProxyDispatcher() {
-  if (globalForProxy.__fazofertasProxyConfigured) return;
-
-  const proxyUrl = process.env.https_proxy || process.env.HTTPS_PROXY;
-  if (proxyUrl) {
-    setGlobalDispatcher(new ProxyAgent(proxyUrl));
-  }
-  globalForProxy.__fazofertasProxyConfigured = true;
-}
+import { ensureProxyDispatcher } from '@/lib/network/proxy';
 
 export function getMercadoPagoClient(): MercadoPagoConfig {
   ensureProxyDispatcher();

@@ -10,16 +10,23 @@ import {
   CheckCircle2,
   CreditCard,
   DollarSign,
+  ExternalLink,
   Loader2,
   Mail,
+  Plus,
   Send,
   ShieldCheck,
+  ShoppingBag,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import {
+  createCuratedMlOffer,
+  deleteCuratedMlOffer,
   getAdminDashboardData,
   sendAdminMessage,
+  type AdminCuratedMlOffer,
   type AdminDashboardKpis,
   type AdminPaymentRow,
   type AdminUserRow,
@@ -78,12 +85,17 @@ export default function SuperAdminPage() {
 
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'finance' | 'messages'>('finance');
+  const [activeTab, setActiveTab] = useState<'finance' | 'messages' | 'ml'>(
+    'finance'
+  );
 
   const [kpis, setKpis] = useState<AdminDashboardKpis | null>(null);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [messages, setMessages] = useState<SerializedAdminMessage[]>([]);
+  const [curatedMlOffers, setCuratedMlOffers] = useState<AdminCuratedMlOffer[]>(
+    []
+  );
 
   const [statusFilter, setStatusFilter] = useState<'all' | SubscriptionStatus>('all');
   const [userSearch, setUserSearch] = useState('');
@@ -97,6 +109,19 @@ export default function SuperAdminPage() {
   const [sendingMsg, setSendingMsg] = useState(false);
   const [msgFeedback, setMsgFeedback] = useState<string | null>(null);
   const [msgError, setMsgError] = useState<string | null>(null);
+
+  // Formulário de Vitrine Mercado Livre (Afiliado)
+  const [mlTitle, setMlTitle] = useState('');
+  const [mlPermalink, setMlPermalink] = useState('');
+  const [mlImageUrl, setMlImageUrl] = useState('');
+  const [mlPrice, setMlPrice] = useState('');
+  const [mlOriginalPrice, setMlOriginalPrice] = useState('');
+  const [mlInstallments, setMlInstallments] = useState('');
+  const [mlFreeShipping, setMlFreeShipping] = useState(true);
+  const [savingMl, setSavingMl] = useState(false);
+  const [deletingMlId, setDeletingMlId] = useState<string | null>(null);
+  const [mlFeedback, setMlFeedback] = useState<string | null>(null);
+  const [mlError, setMlError] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async () => {
     const token = await getIdToken();
@@ -112,6 +137,7 @@ export default function SuperAdminPage() {
       setUsers(res.users);
       setPayments(res.payments);
       setMessages(res.messages);
+      setCuratedMlOffers(res.curatedMlOffers);
     }
     setLoading(false);
   }, [getIdToken]);
@@ -187,6 +213,71 @@ export default function SuperAdminPage() {
     setMsgError(null);
   }
 
+  async function handleAddCuratedMlOffer(e: React.FormEvent) {
+    e.preventDefault();
+    setMlError(null);
+    setMlFeedback(null);
+
+    const token = await getIdToken();
+    if (!token) {
+      setMlError('Sessão expirada.');
+      return;
+    }
+
+    const parsedPrice = Number(mlPrice.replace(',', '.'));
+    const parsedOriginal = mlOriginalPrice
+      ? Number(mlOriginalPrice.replace(',', '.'))
+      : undefined;
+
+    setSavingMl(true);
+    try {
+      const res = await createCuratedMlOffer(token, {
+        title: mlTitle,
+        permalink: mlPermalink,
+        imageUrl: mlImageUrl,
+        price: parsedPrice,
+        originalPrice:
+          parsedOriginal && parsedOriginal > 0 ? parsedOriginal : undefined,
+        installmentsText: mlInstallments || undefined,
+        freeShipping: mlFreeShipping,
+      });
+
+      if (!res.ok) {
+        setMlError(res.error);
+        return;
+      }
+
+      setCuratedMlOffers((prev) => [res.offer, ...prev]);
+      setMlTitle('');
+      setMlPermalink('');
+      setMlImageUrl('');
+      setMlPrice('');
+      setMlOriginalPrice('');
+      setMlInstallments('');
+      setMlFeedback(
+        'Oferta adicionada na Vitrine Mercado Livre com seu link de afiliado!'
+      );
+    } finally {
+      setSavingMl(false);
+    }
+  }
+
+  async function handleDeleteCuratedMlOffer(offerId: string) {
+    const token = await getIdToken();
+    if (!token) return;
+    setDeletingMlId(offerId);
+    try {
+      const res = await deleteCuratedMlOffer(token, offerId);
+      if (res.ok) {
+        setCuratedMlOffers((prev) => prev.filter((item) => item.id !== offerId));
+      } else {
+        setMlError(res.error);
+      }
+    } finally {
+      setDeletingMlId(null);
+    }
+  }
+
   if (authLoading || (user && loading)) {
     return (
       <AppShell>
@@ -251,31 +342,44 @@ export default function SuperAdminPage() {
         </div>
 
         {/* Abas */}
-        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#DBDBDB] bg-white p-1.5 dark:border-[#262626] dark:bg-zinc-950">
+        <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#DBDBDB] bg-white p-1.5 dark:border-[#262626] dark:bg-zinc-950">
           <button
             type="button"
             onClick={() => setActiveTab('finance')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${
               activeTab === 'finance'
                 ? 'bg-ig-gradient text-white shadow-sm'
                 : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-900'
             }`}
           >
-            <DollarSign className="h-4 w-4" />
-            Financeiro & Usuários
+            <DollarSign className="h-3.5 w-3.5" />
+            Financeiro
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('messages')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${
               activeTab === 'messages'
                 ? 'bg-ig-gradient text-white shadow-sm'
                 : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-900'
             }`}
           >
-            <Mail className="h-4 w-4" />
-            Enviar Mensagens
+            <Mail className="h-3.5 w-3.5" />
+            Mensagens
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('ml')}
+            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${
+              activeTab === 'ml'
+                ? 'bg-ig-gradient text-white shadow-sm'
+                : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-900'
+            }`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            Vitrine ML
           </button>
         </div>
 
@@ -618,6 +722,209 @@ export default function SuperAdminPage() {
                         {formatDateTimePtBR(m.createdAtMs)} • {m.readCount}{' '}
                         {m.readCount === 1 ? 'leitura' : 'leituras'}
                       </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        ) : null}
+
+        {activeTab === 'ml' ? (
+          <div className="space-y-4">
+            <section className="rounded-2xl border border-[#DBDBDB] bg-white p-4 dark:border-[#262626] dark:bg-zinc-950">
+              <div className="mb-3">
+                <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                  <ShoppingBag className="h-4 w-4 text-[#E1306C]" />
+                  Cadastrar Oferta na Vitrine Mercado Livre
+                </h2>
+                <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  Afiliado ativo: <strong>ce20250812051312</strong> (matt_tool:{' '}
+                  <strong>31143273</strong>). Aceita links <code>meli.la</code>{' '}
+                  ou URL normal do Mercado Livre.
+                </p>
+              </div>
+
+              {mlError ? (
+                <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+                  {mlError}
+                </div>
+              ) : null}
+
+              {mlFeedback ? (
+                <div className="mb-3 flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  {mlFeedback}
+                </div>
+              ) : null}
+
+              <form onSubmit={handleAddCuratedMlOffer} className="space-y-3">
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    Título do Produto
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    maxLength={140}
+                    value={mlTitle}
+                    onChange={(e) => setMlTitle(e.target.value)}
+                    placeholder="Ex: Parafusadeira e Furadeira Impacto 21V"
+                    className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    Link do Mercado Livre (meli.la ou mercadolivre.com.br)
+                  </span>
+                  <input
+                    type="url"
+                    required
+                    value={mlPermalink}
+                    onChange={(e) => setMlPermalink(e.target.value)}
+                    placeholder="https://meli.la/... ou https://www.mercadolivre.com.br/..."
+                    className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    URL da Foto (mlstatic.com)
+                  </span>
+                  <input
+                    type="url"
+                    required
+                    value={mlImageUrl}
+                    onChange={(e) => setMlImageUrl(e.target.value)}
+                    placeholder="https://http2.mlstatic.com/D_NQ_NP_...-O.webp"
+                    className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                  />
+                </label>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      Preço Atual (R$)
+                    </span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      required
+                      value={mlPrice}
+                      onChange={(e) => setMlPrice(e.target.value)}
+                      placeholder="189.90"
+                      className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      Preço Anterior (opcional)
+                    </span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={mlOriginalPrice}
+                      onChange={(e) => setMlOriginalPrice(e.target.value)}
+                      placeholder="259.90"
+                      className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      Parcelamento (opcional)
+                    </span>
+                    <input
+                      type="text"
+                      maxLength={60}
+                      value={mlInstallments}
+                      onChange={(e) => setMlInstallments(e.target.value)}
+                      placeholder="10x de R$ 18,99"
+                      className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                    />
+                  </label>
+
+                  <label className="flex items-center gap-2 pt-5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    <input
+                      type="checkbox"
+                      checked={mlFreeShipping}
+                      onChange={(e) => setMlFreeShipping(e.target.checked)}
+                      className="h-4 w-4 accent-[#E1306C]"
+                    />
+                    Frete Grátis
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingMl}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-ig-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
+                >
+                  {savingMl ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
+                  Adicionar na Vitrine ML
+                </button>
+              </form>
+            </section>
+
+            <section className="rounded-2xl border border-[#DBDBDB] bg-white p-4 dark:border-[#262626] dark:bg-zinc-950">
+              <h3 className="mb-3 text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                Ofertas Curadas na Vitrine ({curatedMlOffers.length})
+              </h3>
+
+              {curatedMlOffers.length === 0 ? (
+                <p className="py-4 text-center text-xs text-zinc-400">
+                  Nenhuma oferta curada cadastrada ainda.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {curatedMlOffers.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-3 rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] p-3 dark:border-[#262626] dark:bg-zinc-900"
+                    >
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="h-14 w-14 shrink-0 rounded-lg bg-white object-contain p-1"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-bold text-zinc-900 dark:text-zinc-50">
+                          {item.title}
+                        </p>
+                        <p className="text-xs font-bold text-[#E1306C]">
+                          {formatBRL(item.price)}
+                        </p>
+                        <a
+                          href={item.permalink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-[#E1306C]"
+                        >
+                          Abrir link de afiliado
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={deletingMlId === item.id}
+                        onClick={() => {
+                          void handleDeleteCuratedMlOffer(item.id);
+                        }}
+                        aria-label="Excluir oferta curada"
+                        className="rounded-lg border border-red-200 bg-white p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900/50 dark:bg-zinc-950"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   ))}
                 </div>

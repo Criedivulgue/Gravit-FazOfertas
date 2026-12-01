@@ -10,7 +10,7 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 - **Estilização & Ícones:** Tailwind CSS 3, Lucide React (`Plus Jakarta Sans` + `Inter`)
 - **Backend & Infra:** Firebase Authentication (Google + E-mail/Senha), Cloud Firestore (`southamerica-east1`), Firebase Storage (`fazofertas.firebasestorage.app`), Firebase App Hosting (`apphosting.yaml`)
 - **Pagamentos:** MercadoPago SDK Node v2 (`mercadopago`) + Payment Brick (`@mercadopago/sdk-react`) + `undici` (`ProxyAgent`)
-- **IA (Busca Semântica):** Genkit (`genkit`, `@genkit-ai/google-genai`) com `gemini-2.5-flash`
+- **IA (Busca Semântica):** Genkit (`genkit`, `@genkit-ai/google-genai`) com `gemini-3.8-flash` (configurável via `GEMINI_MODEL`)
 - **Validação:** `zod`, `react-hook-form`, `@hookform/resolvers`
 
 ---
@@ -44,13 +44,14 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 - [`public/sw.js`](public/sw.js): estratégia Network-First com fallback offline, ignorando `/api/` e hosts Firebase/MercadoPago.
 - [`src/hooks/usePWAInstall.ts`](src/hooks/usePWAInstall.ts) e [`src/components/PWAInstallBanner.tsx`](src/components/PWAInstallBanner.tsx): captura `beforeinstallprompt`, registra `sw.js` e exibe banner no máximo 1x a cada 24h (`localStorage`).
 
-### Feed, Busca IA & Páginas Públicas
-- [`src/app/page.tsx`](src/app/page.tsx): Home Nacional (`revalidate = 60`) com `<OfferFeedClient />`.
-- [`src/app/cidade/[citySlug]/page.tsx`](src/app/cidade/%5BcitySlug%5D/page.tsx): página municipal com ISR (`revalidate = 300`), `generateMetadata` canônico (`https://${citySlug}.fazofertas.com`) e JSON-LD.
+### Feed Híbrido, Busca IA & Páginas Públicas
+- [`src/app/page.tsx`](src/app/page.tsx): Home Nacional (ISR `revalidate = 60`) com `<OfferFeedClient />` — Bloco 1 (Ofertas Locais do Firestore no topo) + Bloco 2 (Achados no Mercado Livre logo abaixo).
+- [`src/app/cidade/[citySlug]/page.tsx`](src/app/cidade/%5BcitySlug%5D/page.tsx): página municipal com ISR (`revalidate = 300`), `generateMetadata` dinâmico (`buildCityCanonicalUrl` apontando para `.hosted.app/cidade/[citySlug]` enquanto `fazofertas.com` não estiver registrado) e JSON-LD.
 - [`src/app/como-funciona/page.tsx`](src/app/como-funciona/page.tsx): explicação em 4 passos.
-- [`src/components/feed/OfferCard.tsx`](src/components/feed/OfferCard.tsx), [`SmartSearchBar.tsx`](src/components/feed/SmartSearchBar.tsx), [`OfferFeedClient.tsx`](src/components/feed/OfferFeedClient.tsx).
+- [`src/components/feed/OfferCard.tsx`](src/components/feed/OfferCard.tsx), [`SmartSearchBar.tsx`](src/components/feed/SmartSearchBar.tsx) (`SmartOfferSearchBar` com campo de cidade colapsável no mobile e chips rápidos), [`MercadoLivreSection.tsx`](src/components/feed/MercadoLivreSection.tsx), [`OfferFeedClient.tsx`](src/components/feed/OfferFeedClient.tsx).
 - [`src/lib/offers/queries.ts`](src/lib/offers/queries.ts): query pública com trava tripla (`status == 'active'`, `isOwnerBlocked == false`, `expiresAt > now`).
-- [`src/lib/ai/genkit.ts`](src/lib/ai/genkit.ts) e [`src/app/api/search/route.ts`](src/app/api/search/route.ts): busca híbrida em 2 estágios (Estágio 1 local custo zero → Estágio 2 expansão semântica `gemini-2.5-flash` com cache TTL 15 min e rate-limit por IP).
+- [`src/lib/mercadolivre-api.ts`](src/lib/mercadolivre-api.ts) e [`src/app/api/ml-offers/route.ts`](src/app/api/ml-offers/route.ts): integração Mercado Livre com `ProxyAgent` (`src/lib/network/proxy.ts`), cache de 20 min (`next: { revalidate: 1200 }` para preservar ISR), mutex sequencial, upgrade de foto `-I.` → `-O.`, rastreio de afiliados (`matt_word` + `matt_tool` e suporte a `meli.la` / `/social/`), e fallback via Firestore `curated_ml_offers`.
+- [`src/lib/ai/genkit.ts`](src/lib/ai/genkit.ts), [`src/app/actions/hybrid-search.ts`](src/app/actions/hybrid-search.ts) e [`src/app/api/search/route.ts`](src/app/api/search/route.ts): busca híbrida em 3 estágios (Estágio 1 local no Firestore → Estágio 2 expansão semântica condicional com `gemini-3.8-flash` + cache TTL 15 min → Estágio 3 busca no Mercado Livre).
 
 ### Auth, Conta, Ofertas & Pagamentos
 - [`src/context/AuthContext.tsx`](src/context/AuthContext.tsx) e [`src/app/login/page.tsx`](src/app/login/page.tsx): Google Sign-In (`signInWithPopup` com fallback `signInWithRedirect`) + E-mail/Senha.
@@ -64,13 +65,38 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 
 ### Super Administrador
 - [`src/lib/auth/super-admin.ts`](src/lib/auth/super-admin.ts): valida `SUPER_ADMIN_EMAILS` (`fazofertas@gmail.com`) exigindo e-mail verificado/Google (ou claim `superadmin: true`).
-- [`src/app/actions/admin.ts`](src/app/actions/admin.ts) e [`src/app/admin/page.tsx`](src/app/admin/page.tsx): KPIs financeiros (Receita do Mês, Total, MRR estimado), lista filtrável de assinantes, extrato `payments` e envio de mensagens (`adminMessages`) individuais ou globais exibidas em `/account`.
+- [`src/app/actions/admin.ts`](src/app/actions/admin.ts) e [`src/app/admin/page.tsx`](src/app/admin/page.tsx): 3 abas — **Financeiro** (KPIs + assinantes + `payments`), **Mensagens** (`adminMessages` individuais/globais exibidas em `/account`) e **Vitrine ML** (CRUD de ofertas curadas `curated_ml_offers` com link de afiliado).
 
 ---
 
-## 4. Como Rodar Localmente
+## 4. Estado Atual das Contas, Pagamentos, IA e Afiliações (Handoff)
 
-1. Copie `.env.local.example` para `.env.local` e preencha as chaves pendentes (Firebase Web já vem preenchido no projeto atual; para testar Admin SDK localmente sem ADC, preencha `FIREBASE_SERVICE_ACCOUNT_KEY`).
+> **Nota de segurança:** segredos reais (tokens, `GEMINI_API_KEY`, `MERCADOPAGO_WEBHOOK_SECRET`, `CRON_SECRET`) ficam **apenas** no `.env.local` local e no **Google Cloud Secret Manager** — nunca neste repositório.
+
+### Firebase & Google Cloud (`fazofertas`)
+- **Conta administradora CLI/Cloud:** `fenecultura@gmail.com` • Projeto `fazofertas` (`58182738952`), plano Blaze ativo.
+- **URL ativa em produção (domínio temporário do App Hosting):** `https://fazofertas--fazofertas.us-east4.hosted.app` (o domínio `fazofertas.com` ainda não foi registrado; [`apphosting.yaml`](apphosting.yaml) está apontado para `.hosted.app`).
+- **Secret Manager:** todos os 11 segredos declarados em [`apphosting.yaml`](apphosting.yaml) já estão criados e com acesso concedido (`grantaccess`) ao backend `fazofertas` (`us-east4`).
+
+### MercadoPago (Assinatura Mensal R$ 30,00)
+- **Aplicação MercadoPago Developers:** `FazOfertas` (`ID: 2870693002986267`, *User ID: 2619110397*, integração **Checkout Transparente** com **API de Payments**).
+- **Credenciais de Produção:** `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY`, `MERCADOPAGO_ACCESS_TOKEN` e `MERCADOPAGO_WEBHOOK_SECRET` já gravados no `.env.local` e no Secret Manager.
+- **Webhook configurado em Produção:** `https://fazofertas--fazofertas.us-east4.hosted.app/api/webhook/mercadopago` escutando o evento **`Pagamentos (legacy)`**.
+
+### Inteligência Artificial (Gemini 3)
+- **Modelo em uso:** `gemini-3.8-flash` (configurável via `GEMINI_MODEL`). *Observação importante: `gemini-2.5-flash` retornou 404 para este projeto na API do Google; `gemini-3.8-flash` foi validado ao vivo com 200 OK via Genkit.*
+- **Chave:** `GEMINI_API_KEY` (vinculada ao projeto `58182738952`) já gravada no `.env.local` e no Secret Manager.
+
+### Mercado Livre & Programa de Afiliados
+- **Perfil de Afiliado ativo:** etiqueta **`ce20250812051312`**, ferramenta **`matt_tool=31143273`**.
+- **Configuração aplicada:** `NEXT_PUBLIC_ML_AFFILIATE_TAG="matt_word=ce20250812051312&matt_tool=31143273"` no `.env.local` e em [`apphosting.yaml`](apphosting.yaml). Suporta links encurtados `meli.la`, `/sec/` e `/social/` sem sobrescrever o tracking.
+- **Limitação conhecida do DevCenter:** a conta atual exibiu *"No tenés permiso para crear aplicaciones"* em `developers.mercadolivre.com.br/devcenter` (`MERCADOLIVRE_CLIENT_ID`/`CLIENT_SECRET` não configurados). Sem token OAuth do DevCenter, buscas públicas em `api.mercadolibre.com/sites/MLB/search` podem retornar `403` em IPs de nuvem; por isso a vitrine conta com a coleção **`curated_ml_offers`** no Firestore gerenciada diretamente pela aba **Vitrine ML** em `/admin`.
+
+---
+
+## 5. Como Rodar Localmente
+
+1. Copie `.env.local.example` para `.env.local` (no ambiente atual já está preenchido; para Admin SDK local sem ADC, preencha `FIREBASE_SERVICE_ACCOUNT_KEY`).
 2. Instale dependências e inicie o servidor:
    ```powershell
    npm install
@@ -88,15 +114,13 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 
 ---
 
-## 5. Checklist de Pendências para Produção Completa
+## 6. Próximos Passos Pendentes (Checklist de Produção)
 
-1. **Segredos externos no Secret Manager** (atualmente criados como `PENDENTE` para destravar o 1º build):
-   - `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY`
-   - `MERCADOPAGO_ACCESS_TOKEN`
-   - `MERCADOPAGO_WEBHOOK_SECRET`
-   - `GEMINI_API_KEY`
-   Atualize via `firebase apphosting:secrets:set <NOME> --project fazofertas` (e no `.env.local`).
-2. **Authentication → Domínios autorizados:** adicionar `fazofertas--fazofertas.us-east4.hosted.app` e `fazofertas.com`.
-3. **Domínio personalizado & DNS:** vincular `fazofertas.com` no App Hosting e cadastrar registro curinga `*.fazofertas.com` no DNS.
-4. **Cloud Scheduler:** agendar chamada diária (GET/POST) para `/api/cron/enforce-rules` enviando `Authorization: Bearer <CRON_SECRET>`.
-5. **Webhook MercadoPago:** apontar para `https://fazofertas.com/api/webhook/mercadopago` (eventos de `payment`) com o mesmo `MERCADOPAGO_WEBHOOK_SECRET`.
+1. **Commit & Push no GitHub:** enviar as alterações atuais (Home Híbrida, ajustes `.hosted.app`, MercadoPago/Gemini 3, Vitrine ML no `/admin`, `README.md` e `.agents/`) para `Criedivulgue/Gravit-FazOfertas` (`main`) e confirmar o rollout no App Hosting.
+2. **Authentication → Domínios autorizados:** adicionar `fazofertas--fazofertas.us-east4.hosted.app` (e futuramente `fazofertas.com`) no Console do Firebase.
+3. **Popular a Vitrine ML (opcional imediato):** entrar em `/admin` com `fazofertas@gmail.com` → aba **Vitrine ML** e cadastrar ofertas com links `meli.la` ou URLs do Mercado Livre.
+4. **Cloud Scheduler:** agendar chamada diária (GET/POST) para `https://fazofertas--fazofertas.us-east4.hosted.app/api/cron/enforce-rules` com header `Authorization: Bearer <CRON_SECRET>`.
+5. **Quando registrar `fazofertas.com`:**
+   - Atualizar `NEXT_PUBLIC_APP_URL` em [`apphosting.yaml`](apphosting.yaml) para `https://fazofertas.com`.
+   - Configurar domínio personalizado + registro DNS curinga `*.fazofertas.com` no App Hosting.
+   - Atualizar a URL do Webhook no MercadoPago para `https://fazofertas.com/api/webhook/mercadopago`.

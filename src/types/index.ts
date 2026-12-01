@@ -79,3 +79,17 @@ export interface SerializedAdminMessage {
   readCount: number;
   createdAtMs: number;
 }
+
+export interface ExternalOffer {
+  id: string;
+  source: 'mercadolivre';
+  title: string;
+  price: number;
+  originalPrice: number | null;
+  discountPercentage: number | null;
+  freeShipping: boolean;
+  imageUrl: string;
+  permalink: string;
+  condition: 'new' | 'used' | string;
+  installmentsText?: string;
+}

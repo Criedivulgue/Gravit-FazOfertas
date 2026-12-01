@@ -1,0 +1,227 @@
+'use server';
+
+import { expandHybridSearchIntent } from '@/lib/ai/genkit';
+import { resolveGeographicCity } from '@/lib/city-resolution';
+import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
+import { getActiveFeedOffers } from '@/lib/offers/queries';
+import type { ExternalOffer, SerializedOffer } from '@/types';
+
+export interface HybridSearchResult {
+  internalOffers: SerializedOffer[];
+  externalOffers: ExternalOffer[];
+  assistantTip?: string;
+  usedAi: boolean;
+}
+
+const LOCAL_SYNONYMS: Record<string, string[]> = {
+  jantar: ['pizza', 'hamburguer', 'burger', 'lanche', 'restaurante', 'comida', 'sushi'],
+  almoco: ['prato', 'marmita', 'restaurante', 'executivo', 'churrasco'],
+  barato: ['promocao', 'desconto', 'oferta', 'combo'],
+  presente: ['perfume', 'flor', 'roupa', 'kit', 'chocolate', 'relogio', 'bolsa'],
+  cafe: ['cafeteira', 'capsula', 'expresso', 'xicara', 'padaria'],
+  celular: ['smartphone', 'iphone', 'samsung', 'xiaomi', 'capinha', 'carregador'],
+  pet: ['racao', 'cachorro', 'gato', 'banho', 'petshop'],
+};
+
+function normalizeText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function tokenize(value: string): string[] {
+  return normalizeText(value)
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length > 2);
+}
+
+function scoreInternalOffer(params: {
+  offer: SerializedOffer;
+  normalizedQuery: string;
+  tokens: string[];
+  targetCitySlug?: string;
+  intentTags: string[];
+  categories: string[];
+}): number {
+  const { offer, normalizedQuery, tokens, targetCitySlug, intentTags, categories } =
+    params;
+
+  const title = normalizeText(offer.title);
+  const desc = normalizeText(offer.description);
+  const category = normalizeText(offer.category);
+  const tags = offer.tags.map((t) => normalizeText(t));
+
+  let score = 0;
+
+  if (targetCitySlug && offer.citySlug === targetCitySlug) {
+    score += 100;
+  }
+
+  if (
+    normalizedQuery &&
+    (title.includes(normalizedQuery) || desc.includes(normalizedQuery))
+  ) {
+    score += 60;
+  }
+
+  for (const token of tokens) {
+    if (
+      title.includes(token) ||
+      desc.includes(token) ||
+      category.includes(token) ||
+      tags.some((t) => t.includes(token))
+    ) {
+      score += 20;
+    }
+
+    const synonyms = LOCAL_SYNONYMS[token];
+    if (synonyms) {
+      for (const syn of synonyms) {
+        if (
+          title.includes(syn) ||
+          desc.includes(syn) ||
+          tags.some((t) => t.includes(syn))
+        ) {
+          score += 10;
+        }
+      }
+    }
+  }
+
+  for (const tag of intentTags) {
+    const normTag = normalizeText(tag);
+    if (!normTag) continue;
+    if (
+      title.includes(normTag) ||
+      desc.includes(normTag) ||
+      tags.some((t) => t.includes(normTag))
+    ) {
+      score += 15;
+    }
+  }
+
+  for (const cat of categories) {
+    if (category === normalizeText(cat)) {
+      score += 15;
+    }
+  }
+
+  return score;
+}
+
+function hasNaturalLanguageIntent(query: string, tokens: string[]): boolean {
+  if (tokens.length > 2) return true;
+  const normalized = normalizeText(query);
+  return /(algo|para|hoje|presente|barato|jantar|almoco|preciso|quero|ideia|ate\s+\d+|dia das|dia dos)/.test(
+    normalized
+  );
+}
+
+export async function searchHybridOffers(params: {
+  query?: string;
+  citySlug?: string;
+}): Promise<HybridSearchResult> {
+  const query = (params.query ?? '').trim();
+  const rawCitySlug = (params.citySlug ?? '').trim();
+  const resolvedCity = rawCitySlug
+    ? resolveGeographicCity(rawCitySlug).city
+    : null;
+  const targetCitySlug =
+    resolvedCity?.canonicalSlug ?? (rawCitySlug || undefined);
+
+  // Estágio 1: Busca instantânea nas ofertas nativas da casa (Firestore)
+  const activeInternal = await getActiveFeedOffers({
+    citySlug: targetCitySlug,
+    limit: 80,
+  });
+
+  if (!query) {
+    const externalOffers = await fetchMercadoLivreOffers({
+      query: '',
+      limit: 12,
+    });
+
+    return {
+      internalOffers: activeInternal.slice(0, 40),
+      externalOffers,
+      usedAi: false,
+    };
+  }
+
+  const normalizedQuery = normalizeText(query);
+  const tokens = tokenize(query);
+
+  const stage1Matches = activeInternal
+    .map((offer) => ({
+      offer,
+      score: scoreInternalOffer({
+        offer,
+        normalizedQuery,
+        tokens,
+        targetCitySlug,
+        intentTags: [],
+        categories: [],
+      }),
+    }))
+    .filter((item) => item.score > (targetCitySlug ? 100 : 0))
+    .sort(
+      (a, b) => b.score - a.score || b.offer.createdAtMs - a.offer.createdAtMs
+    );
+
+  // Estágio 2: Gemini apenas se busca tiver > 2 palavras / intenção natural OU < 3 resultados locais
+  const shouldCallGemini =
+    hasNaturalLanguageIntent(query, tokens) || stage1Matches.length < 3;
+
+  let usedAi = false;
+  let assistantTip: string | undefined;
+  let mlQuery = query;
+  let finalInternalOffers = stage1Matches.map((item) => item.offer);
+
+  if (shouldCallGemini) {
+    const cityLabel = resolvedCity
+      ? `${resolvedCity.city} - ${resolvedCity.uf}`
+      : undefined;
+    const expansion = await expandHybridSearchIntent(query, cityLabel);
+
+    if (expansion) {
+      usedAi = true;
+      assistantTip = expansion.assistantTip;
+      mlQuery = expansion.searchTerms[0] || query;
+
+      const stage2Matches = activeInternal
+        .map((offer) => ({
+          offer,
+          score: scoreInternalOffer({
+            offer,
+            normalizedQuery,
+            tokens,
+            targetCitySlug,
+            intentTags: expansion.intentTags,
+            categories: expansion.categories,
+          }),
+        }))
+        .filter((item) => item.score > (targetCitySlug ? 100 : 0))
+        .sort(
+          (a, b) =>
+            b.score - a.score || b.offer.createdAtMs - a.offer.createdAtMs
+        );
+
+      finalInternalOffers = stage2Matches.map((item) => item.offer);
+    }
+  }
+
+  // Estágio 3: Busca externa no Mercado Livre (com cache de 20 min)
+  const externalOffers = await fetchMercadoLivreOffers({
+    query: mlQuery,
+    limit: 12,
+  });
+
+  return {
+    internalOffers: finalInternalOffers.slice(0, 40),
+    externalOffers,
+    assistantTip,
+    usedAi,
+  };
+}

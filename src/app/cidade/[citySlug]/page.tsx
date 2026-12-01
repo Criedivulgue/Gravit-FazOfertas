@@ -5,6 +5,7 @@ import { MapPin } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { OfferFeedClient } from '@/components/feed/OfferFeedClient';
 import { resolveGeographicCity } from '@/lib/city-resolution';
+import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
 import { getActiveFeedOffers } from '@/lib/offers/queries';
 
 export const revalidate = 300;
@@ -12,6 +13,18 @@ export const revalidate = 300;
 const ROOT_DOMAIN = (
   process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'fazofertas.com'
 ).toLowerCase();
+
+function buildCityCanonicalUrl(canonicalSlug: string): string {
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    'https://fazofertas--fazofertas.us-east4.hosted.app'
+  ).replace(/\/+$/, '');
+
+  if (appUrl.toLowerCase().includes(ROOT_DOMAIN)) {
+    return `https://${canonicalSlug}.${ROOT_DOMAIN}`;
+  }
+  return `${appUrl}/cidade/${canonicalSlug}`;
+}
 
 interface CityPageProps {
   params: Promise<{ citySlug: string }>;
@@ -31,7 +44,7 @@ export async function generateMetadata({
   }
 
   const { city, uf, canonicalSlug } = resolution.city;
-  const canonicalUrl = `https://${canonicalSlug}.${ROOT_DOMAIN}`;
+  const canonicalUrl = buildCityCanonicalUrl(canonicalSlug);
 
   return {
     title: `Ofertas em ${city} - ${uf}`,
@@ -97,12 +110,15 @@ export default async function CityPage({ params }: CityPageProps) {
   }
 
   const city = resolution.city;
-  const offers = await getActiveFeedOffers({
-    citySlug: city.canonicalSlug,
-    limit: 40,
-  });
+  const [internalOffers, externalOffers] = await Promise.all([
+    getActiveFeedOffers({
+      citySlug: city.canonicalSlug,
+      limit: 40,
+    }),
+    fetchMercadoLivreOffers({ query: '', limit: 12 }),
+  ]);
 
-  const canonicalUrl = `https://${city.canonicalSlug}.${ROOT_DOMAIN}`;
+  const canonicalUrl = buildCityCanonicalUrl(city.canonicalSlug);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -116,8 +132,8 @@ export default async function CityPage({ params }: CityPageProps) {
     },
     mainEntity: {
       '@type': 'ItemList',
-      numberOfItems: offers.length,
-      itemListElement: offers.slice(0, 10).map((offer, idx) => ({
+      numberOfItems: internalOffers.length,
+      itemListElement: internalOffers.slice(0, 10).map((offer, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
         name: offer.title,
@@ -132,7 +148,11 @@ export default async function CityPage({ params }: CityPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <OfferFeedClient initialOffers={offers} initialCity={city} />
+      <OfferFeedClient
+        initialInternalOffers={internalOffers}
+        initialExternalOffers={externalOffers}
+        initialCity={city}
+      />
     </AppShell>
   );
 }

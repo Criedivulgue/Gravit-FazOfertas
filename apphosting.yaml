@@ -12,7 +12,7 @@ runConfig:
 
 env:
   - variable: NEXT_PUBLIC_APP_URL
-    value: https://fazofertas.com
+    value: https://fazofertas--fazofertas.us-east4.hosted.app
     availability:
       - BUILD
       - RUNTIME
@@ -88,4 +88,10 @@ env:
   - variable: SUPER_ADMIN_EMAILS
     value: fazofertas@gmail.com
     availability:
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_ML_AFFILIATE_TAG
+    value: matt_word=ce20250812051312&matt_tool=31143273
+    availability:
+      - BUILD
       - RUNTIME

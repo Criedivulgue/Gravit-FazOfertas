@@ -1,9 +1,14 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { verifySuperAdminToken } from '@/lib/auth/super-admin';
 import { adminDb } from '@/lib/firebase/admin-sdk';
+import {
+  buildAffiliatePermalink,
+  upgradeMlImageUrl,
+} from '@/lib/mercadolivre-api';
 import {
   GRACE_PERIOD_MS,
   SUBSCRIPTION_PRICE_BRL,
@@ -55,12 +60,25 @@ export interface AdminDashboardKpis {
   totalActiveOffers: number;
 }
 
+export interface AdminCuratedMlOffer {
+  id: string;
+  title: string;
+  price: number;
+  originalPrice: number | null;
+  imageUrl: string;
+  permalink: string;
+  freeShipping: boolean;
+  installmentsText?: string;
+  createdAtMs: number;
+}
+
 export interface AdminDashboardResult {
   ok: true;
   kpis: AdminDashboardKpis;
   users: AdminUserRow[];
   payments: AdminPaymentRow[];
   messages: SerializedAdminMessage[];
+  curatedMlOffers: AdminCuratedMlOffer[];
 }
 
 export interface AdminActionError {
@@ -123,7 +141,7 @@ export async function getAdminDashboardData(
       1
     ).getTime();
 
-    const [usersSnap, paymentsSnap, activeOffersSnap, messagesSnap] =
+    const [usersSnap, paymentsSnap, activeOffersSnap, messagesSnap, mlOffersSnap] =
       await Promise.all([
         adminDb.collection('users').limit(500).get(),
         adminDb
@@ -139,6 +157,11 @@ export async function getAdminDashboardData(
           .collection('adminMessages')
           .orderBy('createdAt', 'desc')
           .limit(100)
+          .get(),
+        adminDb
+          .collection('curated_ml_offers')
+          .orderBy('createdAt', 'desc')
+          .limit(50)
           .get(),
       ]);
 
@@ -234,6 +257,29 @@ export async function getAdminDashboardData(
       )
     );
 
+    const curatedMlOffers: AdminCuratedMlOffer[] = mlOffersSnap.docs.map(
+      (docSnap) => {
+        const data = docSnap.data() as Record<string, unknown>;
+        return {
+          id: docSnap.id,
+          title: String(data.title ?? ''),
+          price: Number(data.price ?? 0),
+          originalPrice:
+            typeof data.originalPrice === 'number' && data.originalPrice > 0
+              ? data.originalPrice
+              : null,
+          imageUrl: String(data.imageUrl ?? ''),
+          permalink: String(data.permalink ?? ''),
+          freeShipping: Boolean(data.freeShipping),
+          installmentsText:
+            typeof data.installmentsText === 'string' && data.installmentsText
+              ? data.installmentsText
+              : undefined,
+          createdAtMs: timestampToMs(data.createdAt),
+        };
+      }
+    );
+
     return {
       ok: true,
       kpis: {
@@ -250,6 +296,7 @@ export async function getAdminDashboardData(
       users,
       payments,
       messages,
+      curatedMlOffers,
     };
   } catch (error) {
     console.error('[actions/admin] getAdminDashboardData erro:', error);
@@ -350,6 +397,132 @@ export async function sendAdminMessage(
     return {
       ok: false,
       error: 'Não foi possível enviar a mensagem.',
+    };
+  }
+}
+
+const CuratedMlOfferSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(3, 'Informe o título do produto.')
+    .max(140, 'O título deve ter no máximo 140 caracteres.'),
+  permalink: z.string().trim().url('Informe uma URL válida do Mercado Livre.'),
+  imageUrl: z.string().trim().url('Informe a URL da foto do produto.'),
+  price: z.coerce.number().positive('O preço deve ser maior que zero.'),
+  originalPrice: z.coerce.number().nonnegative().optional(),
+  installmentsText: z.string().trim().max(60).optional(),
+  freeShipping: z.boolean().default(true),
+});
+
+export async function createCuratedMlOffer(
+  idToken: string,
+  input: z.infer<typeof CuratedMlOfferSchema>
+): Promise<{ ok: true; offer: AdminCuratedMlOffer } | AdminActionError> {
+  const adminToken = await verifySuperAdminToken(idToken);
+  if (!adminToken) {
+    return {
+      ok: false,
+      error: 'Acesso restrito ao Super Administrador.',
+    };
+  }
+
+  const parsed = CuratedMlOfferSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Dados inválidos.',
+    };
+  }
+
+  const data = parsed.data;
+  const affiliatePermalink = buildAffiliatePermalink(data.permalink);
+  if (!affiliatePermalink) {
+    return {
+      ok: false,
+      error:
+        'Use um link oficial do Mercado Livre (mercadolivre.com.br ou meli.la).',
+    };
+  }
+
+  if (data.originalPrice && data.originalPrice <= data.price) {
+    return {
+      ok: false,
+      error: 'O preço anterior deve ser maior que o preço atual.',
+    };
+  }
+
+  const upgradedImage = upgradeMlImageUrl(data.imageUrl);
+
+  try {
+    const docRef = adminDb.collection('curated_ml_offers').doc();
+    const record = {
+      title: data.title,
+      permalink: affiliatePermalink,
+      imageUrl: upgradedImage,
+      price: Number(data.price.toFixed(2)),
+      ...(data.originalPrice && data.originalPrice > data.price
+        ? { originalPrice: Number(data.originalPrice.toFixed(2)) }
+        : {}),
+      ...(data.installmentsText
+        ? { installmentsText: data.installmentsText }
+        : {}),
+      freeShipping: data.freeShipping,
+      condition: 'new',
+      createdBy: adminToken.email || 'fazofertas@gmail.com',
+      createdAt: FieldValue.serverTimestamp(),
+    };
+
+    await docRef.set(record);
+    revalidatePath('/', 'layout');
+
+    return {
+      ok: true,
+      offer: {
+        id: docRef.id,
+        title: record.title,
+        permalink: record.permalink,
+        imageUrl: record.imageUrl,
+        price: record.price,
+        originalPrice:
+          data.originalPrice && data.originalPrice > data.price
+            ? Number(data.originalPrice.toFixed(2))
+            : null,
+        freeShipping: record.freeShipping,
+        installmentsText: data.installmentsText || undefined,
+        createdAtMs: Date.now(),
+      },
+    };
+  } catch (error) {
+    console.error('[actions/admin] createCuratedMlOffer erro:', error);
+    return {
+      ok: false,
+      error: 'Erro ao cadastrar oferta do Mercado Livre.',
+    };
+  }
+}
+
+export async function deleteCuratedMlOffer(
+  idToken: string,
+  offerId: string
+): Promise<{ ok: true } | AdminActionError> {
+  const adminToken = await verifySuperAdminToken(idToken);
+  if (!adminToken) {
+    return {
+      ok: false,
+      error: 'Acesso restrito ao Super Administrador.',
+    };
+  }
+
+  try {
+    await adminDb.collection('curated_ml_offers').doc(offerId).delete();
+    revalidatePath('/', 'layout');
+    return { ok: true };
+  } catch (error) {
+    console.error('[actions/admin] deleteCuratedMlOffer erro:', error);
+    return {
+      ok: false,
+      error: 'Não foi possível excluir a oferta.',
     };
   }
 }
