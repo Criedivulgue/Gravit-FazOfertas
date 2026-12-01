@@ -39,6 +39,7 @@ Este documento resume as decisões arquiteturais e travas de segurança do **Faz
    - Manter [`ensureProxyDispatcher()`](../../src/lib/network/proxy.ts) (`undici` `ProxyAgent`) no MercadoPago ([`src/lib/mercadopago/client.ts`](../../src/lib/mercadopago/client.ts)) e no Mercado Livre ([`src/lib/mercadolivre-api.ts`](../../src/lib/mercadolivre-api.ts)) quando `https_proxy` / `HTTPS_PROXY` estiver definido.
    - Webhook [`/api/webhook/mercadopago`](../../src/app/api/webhook/mercadopago/route.ts) deve sempre validar `x-signature` (HMAC-SHA256) e usar transação idempotente em `payments/{paymentId}`.
    - Afiliado Mercado Livre usa `NEXT_PUBLIC_ML_AFFILIATE_TAG="matt_word=ce20250812051312&matt_tool=31143273"` e aceita links encurtados `meli.la` / `/sec/` / `/social/` sem sobrescrever parâmetros de rastreio.
+   - **Não tentar raspar HTML ou `og:image` do `mercadolivre.com.br` nem usar token do MercadoPago em `api.mercadolibre.com`:** HTML do ML retorna desafio anti-robô e endpoints públicos (`/sites/MLB/search`, `/products/search`, `/trends/MLB`) retornam `403 PA_UNAUTHORIZED_RESULT_FROM_POLICIES` sem app aprovado no DevCenter (chamado aberto em 01/12/2026).
    - IA em [`src/lib/ai/genkit.ts`](../../src/lib/ai/genkit.ts) usa **`gemini-3.8-flash`** (configurável via `GEMINI_MODEL`) — **não** reverter para `gemini-2.5-flash` (retorna 404 neste projeto).
 
 ---

@@ -85,12 +85,19 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 
 ### Inteligência Artificial (Gemini 3)
 - **Modelo em uso:** `gemini-3.8-flash` (configurável via `GEMINI_MODEL`). *Observação importante: `gemini-2.5-flash` retornou 404 para este projeto na API do Google; `gemini-3.8-flash` foi validado ao vivo com 200 OK via Genkit.*
-- **Chave:** `GEMINI_API_KEY` (vinculada ao projeto `58182738952`) já gravada no `.env.local` e no Secret Manager.
+- **Chave & Faturamento:** `GEMINI_API_KEY` (vinculada ao projeto `58182738952`) gravada no `.env.local` e no Secret Manager; saldo pós-pago pendente no Google Cloud foi quitado em `01/12/2026`.
 
 ### Mercado Livre & Programa de Afiliados
 - **Perfil de Afiliado ativo:** etiqueta **`ce20250812051312`**, ferramenta **`matt_tool=31143273`**.
 - **Configuração aplicada:** `NEXT_PUBLIC_ML_AFFILIATE_TAG="matt_word=ce20250812051312&matt_tool=31143273"` no `.env.local` e em [`apphosting.yaml`](apphosting.yaml). Suporta links encurtados `meli.la`, `/sec/` e `/social/` sem sobrescrever o tracking.
-- **Limitação conhecida do DevCenter:** a conta atual exibiu *"No tenés permiso para crear aplicaciones"* em `developers.mercadolivre.com.br/devcenter` (`MERCADOLIVRE_CLIENT_ID`/`CLIENT_SECRET` não configurados). Sem token OAuth do DevCenter, buscas públicas em `api.mercadolibre.com/sites/MLB/search` podem retornar `403` em IPs de nuvem; por isso a vitrine conta com a coleção **`curated_ml_offers`** no Firestore gerenciada diretamente pela aba **Vitrine ML** em `/admin`.
+- **Diagnóstico ao vivo (01/12/2026) — Causa de a busca externa retornar vazio:**
+  - `api.mercadolibre.com/sites/MLB/search`, `/products/search` e `/trends/MLB` retornam **`403 PA_UNAUTHORIZED_RESULT_FROM_POLICIES` (`PolicyAgent`)** sem token OAuth do DevCenter (inclusive quando testado com o token do app MercadoPago `2870693002986267`).
+  - Páginas HTML do Mercado Livre (`lista.mercadolivre.com.br` e páginas `/p/MLB...`) retornam desafio anti-robô (`hasChallenge: true`, sem `og:image`), não sendo possível ler metadados HTML diretamente como no FazFeira/Instagram.
+  - A coleção `curated_ml_offers` e `offers` no Firestore ainda estão com **0 documentos** cadastrados.
+- **Chamado aberto no Suporte MercadoPago / OpenPlatform (01/12/2026):**
+  - **Título:** *"Bloqueio para criar aplicação no DevCenter com mensagem de falta de permissão"* (Produto: Geral, User ID `2619110397`, conta verificada sem restrição ativa).
+  - **Objetivo:** liberar o botão `+ Criar nova aplicação` em `developers.mercadolivre.com.br/devcenter` para obter `MERCADOLIVRE_CLIENT_ID` e `MERCADOLIVRE_CLIENT_SECRET`.
+- **Alternativa mapeada (se o DevCenter demorar ou exigir parceiro/CNPJ):** integrar busca de Google Shopping Brasil via API externa (ex.: `serper.dev` com `SERPER_API_KEY` + cache 30 min) para obter foto HD, preço real e link do Mercado Livre sem depender do DevCenter, mantendo `curated_ml_offers` (aba **Vitrine ML** no `/admin`) como vitrine curada.
 
 ---
 
@@ -116,9 +123,9 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 
 ## 6. Próximos Passos Pendentes (Checklist de Produção)
 
-1. **Commit & Push no GitHub:** enviar as alterações atuais (Home Híbrida, ajustes `.hosted.app`, MercadoPago/Gemini 3, Vitrine ML no `/admin`, `README.md` e `.agents/`) para `Criedivulgue/Gravit-FazOfertas` (`main`) e confirmar o rollout no App Hosting.
-2. **Authentication → Domínios autorizados:** adicionar `fazofertas--fazofertas.us-east4.hosted.app` (e futuramente `fazofertas.com`) no Console do Firebase.
-3. **Popular a Vitrine ML (opcional imediato):** entrar em `/admin` com `fazofertas@gmail.com` → aba **Vitrine ML** e cadastrar ofertas com links `meli.la` ou URLs do Mercado Livre.
+1. **Aguardar retorno do chamado OpenPlatform / DevCenter:** caso aprovado, gerar `MERCADOLIVRE_CLIENT_ID` + `MERCADOLIVRE_CLIENT_SECRET`, gravar no `.env.local` e no Secret Manager e adicioná-los ao [`apphosting.yaml`](apphosting.yaml). *(Se negado/demorado, implementar integração Google Shopping / `SERPER_API_KEY` em `src/lib/mercadolivre-api.ts`.)*
+2. **Authentication → Domínios autorizados:** confirmar `fazofertas--fazofertas.us-east4.hosted.app` (e futuramente `fazofertas.com`) no Console do Firebase.
+3. **Popular ofertas iniciais / Vitrine ML:** publicar ofertas locais em `/account` e/ou cadastrar destaques em `/admin` → aba **Vitrine ML** (`curated_ml_offers`).
 4. **Cloud Scheduler:** agendar chamada diária (GET/POST) para `https://fazofertas--fazofertas.us-east4.hosted.app/api/cron/enforce-rules` com header `Authorization: Bearer <CRON_SECRET>`.
 5. **Quando registrar `fazofertas.com`:**
    - Atualizar `NEXT_PUBLIC_APP_URL` em [`apphosting.yaml`](apphosting.yaml) para `https://fazofertas.com`.
