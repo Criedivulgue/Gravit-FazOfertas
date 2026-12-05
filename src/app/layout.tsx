@@ -27,10 +27,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#E1306C',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F0F1F4' },
+    { media: '(prefers-color-scheme: dark)', color: '#0F241C' },
+  ],
   width: 'device-width',
   initialScale: 1,
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('fazofertas-theme');var r=document.documentElement;if(t==='light'){r.classList.remove('dark');}else{r.classList.add('dark');}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -38,8 +43,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${jakarta.variable} ${inter.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${jakarta.variable} ${inter.variable} dark`}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen font-sans">
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <AuthProvider>
           {children}
           <PWAInstallBanner />

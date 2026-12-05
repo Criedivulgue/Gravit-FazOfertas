@@ -3,9 +3,50 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-[#FAFAFA] text-zinc-900 antialiased dark:bg-[#09090B] dark:text-zinc-50;
+  html.dark {
+    color-scheme: dark;
+    --chalkboard-bg: #0F241C;
+    --chalkboard-card: #142F25;
+    --chalkboard-elevated: #1B3D30;
+    --chalkboard-hover: #224B3B;
+    --chalkboard-border: #264D3E;
   }
+
+  body {
+    @apply bg-[#F0F1F4] text-zinc-900 antialiased dark:bg-[#0F241C] dark:text-zinc-50;
+  }
+}
+
+/* Tema Verde Lousa de Sala de Aula para o modo escuro padrão */
+html.dark .dark\:bg-\[\#09090B\] {
+  background-color: var(--chalkboard-card);
+}
+
+html.dark .dark\:bg-\[\#09090B\]\/95 {
+  background-color: rgba(15, 36, 28, 0.95);
+}
+
+html.dark .dark\:bg-zinc-950 {
+  background-color: var(--chalkboard-card);
+}
+
+html.dark .dark\:bg-zinc-900 {
+  background-color: var(--chalkboard-elevated);
+}
+
+html.dark .dark\:bg-zinc-900\/95 {
+  background-color: rgba(20, 47, 37, 0.95);
+}
+
+html.dark .dark\:bg-zinc-800,
+html.dark .dark\:bg-\[\#262626\],
+html.dark .dark\:hover\:bg-zinc-800:hover,
+html.dark .dark\:hover\:bg-zinc-900:hover {
+  background-color: var(--chalkboard-hover);
+}
+
+html.dark .dark\:border-\[\#262626\] {
+  border-color: var(--chalkboard-border);
 }
 
 .bg-ig-gradient {

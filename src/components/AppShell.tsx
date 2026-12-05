@@ -1,13 +1,16 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Download,
   HelpCircle,
   Home,
+  Moon,
   PlusSquare,
   Search,
+  Sun,
   User as UserIcon,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -24,11 +27,27 @@ export function AppShell({
   const pathname = usePathname();
   const { user } = useAuth();
   const { isInstallable, promptInstall } = usePWAInstall();
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains('dark'));
+  }, []);
+
+  function toggleTheme() {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    document.documentElement.classList.toggle('dark', nextDark);
+    try {
+      localStorage.setItem('fazofertas-theme', nextDark ? 'dark' : 'light');
+    } catch {
+      // Ignora indisponibilidade de storage
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] pb-20 dark:bg-[#09090B]">
+    <div className="min-h-screen bg-[#F0F1F4] pb-20 dark:bg-[#0F241C]">
       {/* Barra superior minimalista estilo Instagram */}
-      <header className="sticky top-0 z-30 border-b border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#09090B]/95">
+      <header className="sticky top-0 z-30 border-b border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#0F241C]/95">
         <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ig-gradient text-xs font-extrabold text-white shadow-sm">
@@ -47,6 +66,20 @@ export function AppShell({
           </Link>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+              title={isDark ? 'Tema claro suave' : 'Instagram Dark'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DBDBDB] text-zinc-700 transition hover:bg-zinc-100 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              {isDark ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-zinc-700" />
+              )}
+            </button>
+
             {isInstallable ? (
               <button
                 type="button"
@@ -82,7 +115,7 @@ export function AppShell({
       {/* Barra inferior fixa estilo Instagram */}
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#09090B]/95"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#0F241C]/95"
       >
         <div className="mx-auto grid h-14 max-w-lg grid-cols-5 items-center">
           <Link
