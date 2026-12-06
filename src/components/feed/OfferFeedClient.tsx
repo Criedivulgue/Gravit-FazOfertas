@@ -70,49 +70,48 @@ export function OfferFeedClient({
       ) : null}
 
       <div className="space-y-5 py-3 sm:px-3 sm:py-4">
-        {/* BLOCO 1 (TOPO — PRIORIDADE SOBERANA): OFERTAS LOCAIS DA CASA */}
-        <section aria-label="Ofertas Locais FazOfertas" className="space-y-3">
-          {internalOffers.length > 0 ? (
-            <>
-              <div className="flex items-center justify-between px-4 sm:px-1">
-                <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                  <MapPin className="h-4 w-4 text-[#E1306C]" />
-                  {activeCity
-                    ? `Ofertas em ${activeCity.city}/${activeCity.uf}`
-                    : 'Ofertas Locais'}
-                </h2>
-                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                  {internalOffers.length}{' '}
-                  {internalOffers.length === 1 ? 'oferta' : 'ofertas'}
-                </span>
-              </div>
+        {/* Ação rápida sempre visível para lojistas anunciarem */}
+        <div className="mx-3 rounded-2xl border border-[#DBDBDB] bg-white p-3.5 shadow-xs dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
+          <div className="flex items-center gap-2">
+            <Link
+              href="/account?new=1"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ig-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
+            >
+              <PlusSquare className="h-3.5 w-3.5" />
+              Publicar Oferta Agora
+            </Link>
+            <Link
+              href="/como-funciona"
+              className="rounded-xl border border-[#DBDBDB] px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-900"
+            >
+              Como funciona
+            </Link>
+          </div>
+        </div>
 
-              <div className="space-y-0 sm:space-y-4">
-                {internalOffers.map((offer) => (
-                  <OfferCard key={offer.id} offer={offer} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="mx-3 rounded-2xl border border-[#DBDBDB] bg-white p-3.5 shadow-xs dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/account?new=1"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ig-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
-                >
-                  <PlusSquare className="h-3.5 w-3.5" />
-                  Publicar Oferta Agora
-                </Link>
-                <Link
-                  href="/como-funciona"
-                  className="rounded-xl border border-[#DBDBDB] px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-900"
-                >
-                  Como funciona
-                </Link>
-              </div>
+        {/* BLOCO 1 (TOPO — PRIORIDADE SOBERANA): OFERTAS LOCAIS DA CASA */}
+        {internalOffers.length > 0 ? (
+          <section aria-label="Ofertas Locais FazOfertas" className="space-y-3">
+            <div className="flex items-center justify-between px-4 sm:px-1">
+              <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                <MapPin className="h-4 w-4 text-[#E1306C]" />
+                {activeCity
+                  ? `Ofertas em ${activeCity.city}/${activeCity.uf}`
+                  : 'Ofertas Locais'}
+              </h2>
+              <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                {internalOffers.length}{' '}
+                {internalOffers.length === 1 ? 'oferta' : 'ofertas'}
+              </span>
             </div>
-          )}
-        </section>
+
+            <div className="space-y-0 sm:space-y-4">
+              {internalOffers.map((offer) => (
+                <OfferCard key={offer.id} offer={offer} />
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* BLOCO 2 (LOGO ABAIXO): VITRINE EXCLUSIVA MERCADO LIVRE */}
         <MercadoLivreSection offers={externalOffers} />
