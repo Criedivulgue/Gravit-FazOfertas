@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FCAF45" />
+      <stop offset="35%" stop-color="#FD1D1D" />
+      <stop offset="68%" stop-color="#E1306C" />
+      <stop offset="100%" stop-color="#833AB4" />
+    </linearGradient>
+    <radialGradient id="glow" cx="28%" cy="22%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <mask id="tagCutout">
+      <rect width="512" height="512" fill="black" />
+      <path
+        d="M144 162 C144 146 156 134 172 134 L270 134 C280 134 289 138 296 145 L380 229 C392 241 392 261 380 273 L286 367 C274 379 254 379 242 367 L158 283 C149 274 144 264 144 254 Z"
+        fill="white"
+      />
+      <circle cx="194" cy="184" r="18" fill="black" />
+      <path d="M282 200 L243 254 L271 254 L255 306 L308 245 L278 245 Z" fill="black" />
+    </mask>
+  </defs>
+  <rect width="512" height="512" fill="url(#igGrad)" />
+  <rect width="512" height="512" fill="url(#glow)" />
+  <rect width="512" height="512" fill="#FFFFFF" mask="url(#tagCutout)" />
+  <path
+    d="M366 112 L373 131 L392 138 L373 145 L366 164 L359 145 L340 138 L359 131 Z"
+    fill="#FFFFFF"
+    fill-opacity="0.94"
+  />
+</svg>

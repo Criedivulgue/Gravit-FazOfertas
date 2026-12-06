@@ -1,6 +1,7 @@
 'use client';
 
 import { Download, Share, X } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 
 export function PWAInstallBanner() {
@@ -15,9 +16,7 @@ export function PWAInstallBanner() {
     <div className="fixed inset-x-0 bottom-20 z-40 mx-auto max-w-lg px-3 sm:bottom-4">
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#DBDBDB] bg-white/95 p-3 shadow-lg backdrop-blur dark:border-[#262626] dark:bg-zinc-900/95">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ig-gradient text-sm font-bold text-white">
-            FO
-          </div>
+          <BrandLogo size={40} className="h-10 w-10 rounded-xl" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
               Instale o app FazOfertas

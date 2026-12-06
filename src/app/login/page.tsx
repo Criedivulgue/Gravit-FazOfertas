@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Mail, Lock, User as UserIcon } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
 
 export default function LoginPage() {
@@ -84,9 +85,7 @@ export default function LoginPage() {
       <div className="px-4 py-8">
         <div className="rounded-2xl border border-[#DBDBDB] bg-white p-6 shadow-sm dark:border-[#262626] dark:bg-zinc-950">
           <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-ig-gradient text-base font-bold text-white shadow-sm">
-              FO
-            </div>
+            <BrandLogo size={48} className="mx-auto mb-3 h-12 w-12 rounded-2xl" />
             <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
               {mode === 'login' ? 'Entrar no FazOfertas' : 'Criar sua conta'}
             </h1>
