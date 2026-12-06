@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {
   ChevronDown,
   Loader2,
-  Lock,
   MapPin,
   Search,
   Sparkles,
@@ -91,6 +90,10 @@ export function SmartOfferSearchBar({
     withAi = useAiMode
   ) {
     if (!nextQuery.trim() && !nextCitySlug) {
+      if (withAi && !user) {
+        setAiNotice('login_required');
+        return;
+      }
       setAiNotice(null);
       onReset();
       return;
@@ -98,7 +101,6 @@ export function SmartOfferSearchBar({
 
     if (withAi && !user) {
       setAiNotice('login_required');
-      setUseAiMode(false);
     } else {
       setAiNotice(null);
     }
@@ -139,16 +141,6 @@ export function SmartOfferSearchBar({
     }
   }
 
-  function handleToggleAiMode() {
-    if (!useAiMode && !user) {
-      setAiNotice('login_required');
-      return;
-    }
-    const nextAi = !useAiMode;
-    setUseAiMode(nextAi);
-    setAiNotice(null);
-  }
-
   function handleCitySelect(city: GeographicCity | null) {
     const nextSlug = city?.canonicalSlug ?? '';
     setCitySlug(nextSlug);
@@ -181,73 +173,66 @@ export function SmartOfferSearchBar({
         }}
         className="space-y-2.5"
       >
-        <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-3 h-4 w-4 text-zinc-400" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="O que você procura? (ex: celular, presente até 100 reais...)"
-            className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] py-2.5 pl-9 pr-24 text-sm text-zinc-900 outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100"
-          />
-          {query ? (
+        <div className="flex items-center gap-2">
+          <div className="relative flex min-w-0 flex-1 items-center">
+            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-zinc-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="O que você procura? (ex: celular, presente até 100 reais...)"
+              className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] py-2.5 pl-9 pr-24 text-sm text-zinc-900 outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100"
+            />
+            {query ? (
+              <button
+                type="button"
+                aria-label="Limpar busca"
+                onClick={handleClearAll}
+                className="absolute right-[72px] rounded p-1 text-zinc-400 hover:text-zinc-600"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
             <button
-              type="button"
-              aria-label="Limpar busca"
-              onClick={handleClearAll}
-              className="absolute right-[72px] rounded p-1 text-zinc-400 hover:text-zinc-600"
+              type="submit"
+              disabled={searching}
+              className="absolute right-1.5 inline-flex items-center gap-1 rounded-lg bg-ig-gradient px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
             >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          ) : null}
-          <button
-            type="submit"
-            disabled={searching}
-            className="absolute right-1.5 inline-flex items-center gap-1 rounded-lg bg-ig-gradient px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
-          >
-            {searching ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : useAiMode ? (
-              <Sparkles className="h-3.5 w-3.5" />
-            ) : (
-              <Search className="h-3.5 w-3.5" />
-            )}
-            {useAiMode ? 'Buscar IA' : 'Buscar'}
-          </button>
-        </div>
-
-        {/* Alternador entre Busca Simples (sempre grátis) e Busca com IA (logado) */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setUseAiMode(false);
-                setAiNotice(null);
-              }}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
-                !useAiMode
-                  ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40'
-                  : 'border-[#DBDBDB] bg-[#FAFAFA] text-zinc-600 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-300'
-              }`}
-            >
-              Busca Simples (livre)
-            </button>
-            <button
-              type="button"
-              onClick={handleToggleAiMode}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
-                useAiMode
-                  ? 'border-[#E1306C] bg-ig-gradient text-white shadow-sm'
-                  : 'border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 hover:border-[#E1306C]/60 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
-              }`}
-            >
-              <Sparkles className="h-3 w-3" />
-              Busca com IA
-              {!user ? <Lock className="h-2.5 w-2.5 opacity-80" /> : null}
+              {searching ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : useAiMode ? (
+                <Sparkles className="h-3.5 w-3.5" />
+              ) : (
+                <Search className="h-3.5 w-3.5" />
+              )}
+              Buscar
             </button>
           </div>
 
+          <label
+            title="Usar Busca Inteligente com IA (3 grátis/dia para usuários logados)"
+            className={`flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-xs font-bold transition ${
+              useAiMode
+                ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40 dark:text-pink-300'
+                : 'border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 hover:border-[#E1306C]/60 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={useAiMode}
+              onChange={(e) => {
+                setUseAiMode(e.target.checked);
+                if (!e.target.checked) {
+                  setAiNotice(null);
+                }
+              }}
+              className="h-3.5 w-3.5 accent-[#E1306C]"
+            />
+            <span>IA</span>
+          </label>
+        </div>
+
+        <div className="flex justify-end">
           {user && aiQuota ? (
             <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
               IA:{' '}
