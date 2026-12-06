@@ -30,7 +30,6 @@ export function OfferFeedClient({
     initialExternalOffers
   );
   const [assistantTip, setAssistantTip] = useState<string | null>(null);
-  const [isFiltered, setIsFiltered] = useState(false);
   const [activeCitySlug, setActiveCitySlug] = useState<string>(
     initialCity?.canonicalSlug ?? ''
   );
@@ -41,10 +40,6 @@ export function OfferFeedClient({
       : activeCitySlug === initialCity?.canonicalSlug
         ? initialCity
         : null;
-
-  const cityTitleSuffix = activeCity
-    ? ` em ${activeCity.city}/${activeCity.uf}`
-    : '';
 
   return (
     <div>
@@ -57,14 +52,12 @@ export function OfferFeedClient({
           setInternalOffers(payload.internalOffers);
           setExternalOffers(payload.externalOffers);
           setAssistantTip(payload.assistantTip);
-          setIsFiltered(payload.isFiltered);
           setActiveCitySlug(payload.activeCitySlug);
         }}
         onReset={() => {
           setInternalOffers(initialInternalOffers);
           setExternalOffers(initialExternalOffers);
           setAssistantTip(null);
-          setIsFiltered(false);
           setActiveCitySlug(initialCity?.canonicalSlug ?? '');
         }}
       />
@@ -101,24 +94,8 @@ export function OfferFeedClient({
               </div>
             </>
           ) : (
-            <div className="mx-3 rounded-2xl border border-[#DBDBDB] bg-white p-4 shadow-xs dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ig-gradient text-white shadow-sm">
-                  <PlusSquare className="h-5 w-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-zinc-900 dark:text-zinc-50">
-                    {isFiltered
-                      ? `Nenhuma oferta local encontrada${cityTitleSuffix} para essa busca.`
-                      : `Nenhuma oferta local publicada${cityTitleSuffix} ainda.`}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Seja o primeiro lojista por R$ 30/mês e apareça no topo!
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center gap-2">
+            <div className="mx-3 rounded-2xl border border-[#DBDBDB] bg-white p-3.5 shadow-xs dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
+              <div className="flex items-center gap-2">
                 <Link
                   href="/account?new=1"
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ig-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
