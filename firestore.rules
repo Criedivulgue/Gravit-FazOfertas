@@ -17,6 +17,7 @@ service cloud.firestore {
 
       allow create: if isOwner(uid)
         && request.resource.data.uid == uid
+        && !request.resource.data.keys().hasAny(['aiCredits', 'aiDailyUsage'])
         && (
           !('subscription' in request.resource.data)
           || (
@@ -30,6 +31,8 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
           'uid',
           'subscription',
+          'aiCredits',
+          'aiDailyUsage',
           'createdAt'
         ]);
 

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { verifySuperAdminToken } from '@/lib/auth/super-admin';
+import { computeAiQuotaState } from '@/lib/billing/ai-credits';
 import { adminDb } from '@/lib/firebase/admin-sdk';
 import {
   buildAffiliatePermalink,
@@ -33,6 +34,8 @@ export interface AdminUserRow {
   currentPeriodEndMs?: number;
   lastPaidAtMs?: number;
   activeOffersCount: number;
+  aiCredits: number;
+  aiDailyUsed: number;
   createdAtMs: number;
 }
 
@@ -42,6 +45,8 @@ export interface AdminPaymentRow {
   userId: string;
   userEmail?: string;
   userName?: string;
+  purchaseType: 'subscription' | 'ai_credits';
+  creditsGranted?: number;
   amount: number;
   status: string;
   paymentMethod: string;
@@ -200,6 +205,7 @@ export async function getAdminDashboardData(
       const displayName = String(data.displayName || 'Anunciante');
       const email = String(data.email || '');
       userLookup.set(docSnap.id, { email, name: displayName });
+      const aiQuota = computeAiQuotaState(data, nowMs);
 
       return {
         uid: docSnap.id,
@@ -213,6 +219,8 @@ export async function getAdminDashboardData(
         currentPeriodEndMs: timestampToMs(sub?.currentPeriodEnd) || undefined,
         lastPaidAtMs: timestampToMs(sub?.lastPaidAt) || undefined,
         activeOffersCount: activeOffersByOwner.get(docSnap.id) ?? 0,
+        aiCredits: aiQuota.paidCredits,
+        aiDailyUsed: aiQuota.dailyUsed,
         createdAtMs: timestampToMs(data.createdAt),
       };
     });
@@ -237,12 +245,22 @@ export async function getAdminDashboardData(
         }
       }
 
+      const purchaseType =
+        String(data.purchaseType ?? 'subscription') === 'ai_credits'
+          ? 'ai_credits'
+          : 'subscription';
+
       return {
         id: docSnap.id,
         paymentId: String(data.paymentId ?? docSnap.id),
         userId,
         userEmail: ownerInfo?.email,
         userName: ownerInfo?.name,
+        purchaseType,
+        creditsGranted:
+          typeof data.creditsGranted === 'number'
+            ? data.creditsGranted
+            : undefined,
         amount,
         status,
         paymentMethod: String(data.paymentMethod ?? 'mercadopago'),

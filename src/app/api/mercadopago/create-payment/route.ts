@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { adminAuth } from '@/lib/firebase/admin-sdk';
+import { grantAiCreditsFromPayment } from '@/lib/billing/ai-credits';
 import { activateSubscriptionFromPayment } from '@/lib/billing/subscription';
 import {
   getMercadoPagoClient,
   Payment,
   Preference,
 } from '@/lib/mercadopago/client';
-import { SUBSCRIPTION_PRICE_BRL } from '@/lib/offers/constants';
+import {
+  AI_CREDITS_PACK_AMOUNT,
+  AI_CREDITS_PACK_PRICE_BRL,
+  SUBSCRIPTION_PRICE_BRL,
+} from '@/lib/offers/constants';
 
 const CreatePaymentBodySchema = z.object({
   mode: z.enum(['preference', 'brick']).default('preference'),
+  purchaseType: z.enum(['subscription', 'ai_credits']).default('subscription'),
   formData: z.record(z.unknown()).optional(),
 });
 
@@ -58,6 +64,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const purchaseType = parsed.data.purchaseType;
+    const isAiCredits = purchaseType === 'ai_credits';
+    const unitPrice = isAiCredits
+      ? AI_CREDITS_PACK_PRICE_BRL
+      : SUBSCRIPTION_PRICE_BRL;
+    const itemTitle = isAiCredits
+      ? `Pacote ${AI_CREDITS_PACK_AMOUNT} Buscas com IA FazOfertas`
+      : 'Assinatura Mensal FazOfertas (30 dias)';
+    const itemDescription = isAiCredits
+      ? `Adicione +${AI_CREDITS_PACK_AMOUNT} buscas inteligentes com IA para usar além do limite diário gratuito.`
+      : 'Publique até 10 ofertas simultâneas com alcance na sua cidade por 40 dias.';
+    const externalReference = isAiCredits ? `ai_credits:${uid}` : uid;
+
     const origin = resolveOrigin(request);
     const notificationUrl = `${origin}/api/webhook/mercadopago`;
     const client = getMercadoPagoClient();
@@ -69,12 +88,12 @@ export async function POST(request: NextRequest) {
         (formData.payer as Record<string, unknown> | undefined) ?? {};
 
       const paymentClient = new Payment(client);
-      const idempotencyKey = `fo-${uid}-${Date.now()}`;
+      const idempotencyKey = `fo-${purchaseType}-${uid}-${Date.now()}`;
 
       const paymentResponse = await paymentClient.create({
         body: {
-          transaction_amount: SUBSCRIPTION_PRICE_BRL,
-          description: 'Assinatura Mensal FazOfertas (30 dias)',
+          transaction_amount: unitPrice,
+          description: itemTitle,
           payment_method_id:
             typeof formData.payment_method_id === 'string'
               ? formData.payment_method_id
@@ -90,7 +109,11 @@ export async function POST(request: NextRequest) {
             typeof formData.issuer_id === 'string'
               ? Number(formData.issuer_id)
               : undefined,
-          external_reference: uid,
+          external_reference: externalReference,
+          metadata: {
+            purchase_type: purchaseType,
+            uid,
+          },
           notification_url: notificationUrl,
           payer: {
             email:
@@ -120,21 +143,33 @@ export async function POST(request: NextRequest) {
       const status = String(paymentResponse.status ?? 'pending');
 
       if (status === 'approved' && paymentId) {
-        await activateSubscriptionFromPayment({
-          userId: uid,
-          paymentId,
-          amount: SUBSCRIPTION_PRICE_BRL,
-          status,
-          paymentMethod: String(
-            paymentResponse.payment_method_id ?? 'mercadopago'
-          ),
-        });
+        const paymentMethod = String(
+          paymentResponse.payment_method_id ?? 'mercadopago'
+        );
+        if (isAiCredits) {
+          await grantAiCreditsFromPayment({
+            userId: uid,
+            paymentId,
+            amount: unitPrice,
+            status,
+            paymentMethod,
+          });
+        } else {
+          await activateSubscriptionFromPayment({
+            userId: uid,
+            paymentId,
+            amount: unitPrice,
+            status,
+            paymentMethod,
+          });
+        }
       }
 
       const txData = paymentResponse.point_of_interaction?.transaction_data;
 
       return NextResponse.json({
         mode: 'brick',
+        purchaseType,
         paymentId,
         status,
         statusDetail: paymentResponse.status_detail ?? null,
@@ -150,22 +185,25 @@ export async function POST(request: NextRequest) {
       body: {
         items: [
           {
-            id: 'fazofertas-mensal-30',
-            title: 'Assinatura Mensal FazOfertas (30 dias)',
-            description:
-              'Publique até 10 ofertas simultâneas com alcance na sua cidade por 40 dias.',
+            id: isAiCredits ? 'fazofertas-ia-100' : 'fazofertas-mensal-30',
+            title: itemTitle,
+            description: itemDescription,
             quantity: 1,
-            unit_price: SUBSCRIPTION_PRICE_BRL,
+            unit_price: unitPrice,
             currency_id: 'BRL',
           },
         ],
         payer: decoded.email ? { email: decoded.email } : undefined,
-        external_reference: uid,
+        external_reference: externalReference,
+        metadata: {
+          purchase_type: purchaseType,
+          uid,
+        },
         notification_url: notificationUrl,
         back_urls: {
-          success: `${origin}/account?payment=success`,
-          pending: `${origin}/account?payment=pending`,
-          failure: `${origin}/account?payment=failure`,
+          success: `${origin}/account?payment=success&type=${purchaseType}`,
+          pending: `${origin}/account?payment=pending&type=${purchaseType}`,
+          failure: `${origin}/account?payment=failure&type=${purchaseType}`,
         },
         auto_return: 'approved',
         statement_descriptor: 'FAZOFERTAS',

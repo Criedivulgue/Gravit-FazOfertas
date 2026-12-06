@@ -20,6 +20,15 @@ export interface SerializedSubscription {
   activeDaysRemaining: number;
 }
 
+export interface SerializedAiQuota {
+  dailyLimit: number;
+  dailyUsed: number;
+  dailyRemaining: number;
+  paidCredits: number;
+  totalAvailable: number;
+  dateKey: string;
+}
+
 export interface SerializedUserProfile {
   uid: string;
   displayName: string;
@@ -31,6 +40,7 @@ export interface SerializedUserProfile {
   citySlug?: string;
   isSuperAdmin?: boolean;
   subscription: SerializedSubscription;
+  aiQuota: SerializedAiQuota;
 }
 
 export function timestampToMs(value: unknown): number {

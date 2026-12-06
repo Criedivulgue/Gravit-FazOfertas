@@ -501,7 +501,11 @@ export default function SuperAdminPage() {
                         </p>
                         <p className="mt-0.5 text-[11px] text-zinc-400">
                           {u.city ? `${u.city}/${u.state} • ` : ''}
-                          {u.activeOffersCount} ofertas ativas
+                          {u.activeOffersCount} ofertas ativas • IA hoje:{' '}
+                          {u.aiDailyUsed}/3 • Créditos IA:{' '}
+                          <strong className="text-zinc-700 dark:text-zinc-200">
+                            {u.aiCredits}
+                          </strong>
                           {u.currentPeriodEndMs
                             ? ` • Vence ${formatDateTimePtBR(u.currentPeriodEndMs)}`
                             : ''}
@@ -539,9 +543,22 @@ export default function SuperAdminPage() {
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2.5 dark:border-[#262626] dark:bg-zinc-900"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-50">
-                          {p.userName || p.userEmail || p.userId}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-50">
+                            {p.userName || p.userEmail || p.userId}
+                          </p>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              p.purchaseType === 'ai_credits'
+                                ? 'bg-pink-50 text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300'
+                                : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                            }`}
+                          >
+                            {p.purchaseType === 'ai_credits'
+                              ? `Pacote +${p.creditsGranted ?? 100} IA`
+                              : 'Assinatura 30d'}
+                          </span>
+                        </div>
                         <p className="text-[11px] text-zinc-500">
                           {formatDateTimePtBR(p.createdAtMs)} • {p.paymentMethod} • #
                           {p.paymentId}

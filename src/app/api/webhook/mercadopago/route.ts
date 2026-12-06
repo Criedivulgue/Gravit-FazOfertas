@@ -1,8 +1,12 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { grantAiCreditsFromPayment } from '@/lib/billing/ai-credits';
 import { activateSubscriptionFromPayment } from '@/lib/billing/subscription';
 import { getMercadoPagoClient, Payment } from '@/lib/mercadopago/client';
-import { SUBSCRIPTION_PRICE_BRL } from '@/lib/offers/constants';
+import {
+  AI_CREDITS_PACK_PRICE_BRL,
+  SUBSCRIPTION_PRICE_BRL,
+} from '@/lib/offers/constants';
 
 function verifyMercadoPagoSignature(params: {
   xSignature: string | null;
@@ -103,14 +107,20 @@ export async function POST(request: NextRequest) {
     const payment = await paymentClient.get({ id: rawDataId });
 
     const status = String(payment.status ?? '');
-    const userId = String(payment.external_reference ?? '').trim();
+    const rawExternalRef = String(payment.external_reference ?? '').trim();
+    const metadata = payment.metadata as Record<string, unknown> | undefined;
+    const isAiCredits =
+      rawExternalRef.startsWith('ai_credits:') ||
+      String(metadata?.purchase_type ?? '') === 'ai_credits';
+    const userId = rawExternalRef.startsWith('ai_credits:')
+      ? rawExternalRef.slice('ai_credits:'.length).trim()
+      : rawExternalRef;
     const paidAmount = Number(payment.transaction_amount ?? 0);
+    const minExpectedAmount = isAiCredits
+      ? AI_CREDITS_PACK_PRICE_BRL
+      : SUBSCRIPTION_PRICE_BRL;
 
-    if (
-      status !== 'approved' ||
-      !userId ||
-      paidAmount < SUBSCRIPTION_PRICE_BRL
-    ) {
+    if (status !== 'approved' || !userId || paidAmount < minExpectedAmount) {
       return NextResponse.json({
         received: true,
         status,
@@ -118,16 +128,38 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const paymentIdStr = String(payment.id ?? rawDataId);
+    const paymentMethod = String(payment.payment_method_id ?? 'mercadopago');
+
+    if (isAiCredits) {
+      const creditResult = await grantAiCreditsFromPayment({
+        userId,
+        paymentId: paymentIdStr,
+        amount: paidAmount,
+        status,
+        paymentMethod,
+      });
+
+      return NextResponse.json({
+        received: true,
+        purchaseType: 'ai_credits',
+        processed: !creditResult.alreadyProcessed,
+        alreadyProcessed: creditResult.alreadyProcessed,
+        newBalance: creditResult.newBalance,
+      });
+    }
+
     const result = await activateSubscriptionFromPayment({
       userId,
-      paymentId: String(payment.id ?? rawDataId),
+      paymentId: paymentIdStr,
       amount: paidAmount,
       status,
-      paymentMethod: String(payment.payment_method_id ?? 'mercadopago'),
+      paymentMethod,
     });
 
     return NextResponse.json({
       received: true,
+      purchaseType: 'subscription',
       processed: !result.alreadyProcessed,
       alreadyProcessed: result.alreadyProcessed,
       reactivatedOffers: result.reactivatedOffers,

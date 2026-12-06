@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { AiCreditsCard } from '@/components/account/AiCreditsCard';
 import { OfferFormModal } from '@/components/account/OfferFormModal';
 import { SubscriptionCard } from '@/components/account/SubscriptionCard';
 import {
@@ -77,13 +78,18 @@ function AccountContent() {
 
   useEffect(() => {
     const paymentStatus = searchParams.get('payment');
+    const paymentType = searchParams.get('type');
     if (paymentStatus === 'success') {
       setActionSuccess(
-        'Pagamento recebido! Se o status ainda estiver atualizando, aguarde alguns segundos.'
+        paymentType === 'ai_credits'
+          ? 'Pagamento recebido! Seus +100 créditos de busca com IA serão liberados em instantes.'
+          : 'Pagamento recebido! Se o status ainda estiver atualizando, aguarde alguns segundos.'
       );
     } else if (paymentStatus === 'pending') {
       setActionSuccess(
-        'Pagamento pendente. Assim que for confirmado, sua assinatura será ativada.'
+        paymentType === 'ai_credits'
+          ? 'Pagamento pendente. Assim que for confirmado, seus créditos de IA serão adicionados.'
+          : 'Pagamento pendente. Assim que for confirmado, sua assinatura será ativada.'
       );
     } else if (paymentStatus === 'failure') {
       setActionError('O pagamento não foi concluído. Tente novamente.');
@@ -303,6 +309,15 @@ function AccountContent() {
       <SubscriptionCard
         subscription={profile.subscription}
         userEmail={profile.email}
+        getIdToken={getIdToken}
+        onPaymentCompleted={loadAccount}
+      />
+
+      {/* Seção 1.5: Cota e Créditos de Busca com IA */}
+      <AiCreditsCard
+        aiQuota={profile.aiQuota}
+        userEmail={profile.email}
+        defaultOpen={searchParams.get('buyAi') === '1'}
         getIdToken={getIdToken}
         onPaymentCompleted={loadAccount}
       />

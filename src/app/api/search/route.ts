@@ -5,6 +5,7 @@ import { searchHybridOffers } from '@/app/actions/hybrid-search';
 const SearchRequestSchema = z.object({
   query: z.string().trim().max(160).default(''),
   citySlug: z.string().trim().max(100).optional().default(''),
+  useAi: z.boolean().optional().default(false),
 });
 
 export async function POST(request: NextRequest) {
@@ -19,9 +20,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const authHeader = request.headers.get('authorization');
+    const idToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : undefined;
+
     const result = await searchHybridOffers({
       query: parsed.data.query,
       citySlug: parsed.data.citySlug,
+      useAi: parsed.data.useAi,
+      idToken,
     });
 
     return NextResponse.json({
@@ -29,6 +37,8 @@ export async function POST(request: NextRequest) {
       internalOffers: result.internalOffers,
       externalOffers: result.externalOffers,
       usedAI: result.usedAi,
+      aiStatus: result.aiStatus,
+      aiQuota: result.aiQuota ?? null,
       aiExplanation: result.assistantTip ?? null,
     });
   } catch (error) {

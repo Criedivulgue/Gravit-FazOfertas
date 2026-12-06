@@ -1,16 +1,31 @@
 'use server';
 
 import { expandHybridSearchIntent } from '@/lib/ai/genkit';
+import {
+  consumeAiSearchQuota,
+  getUserAiQuota,
+} from '@/lib/billing/ai-credits';
 import { resolveGeographicCity } from '@/lib/city-resolution';
+import { adminAuth } from '@/lib/firebase/admin-sdk';
 import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
 import { getActiveFeedOffers } from '@/lib/offers/queries';
+import type { SerializedAiQuota } from '@/lib/offers/serialize';
 import type { ExternalOffer, SerializedOffer } from '@/types';
+
+export type HybridSearchAiStatus =
+  | 'disabled'
+  | 'used'
+  | 'login_required'
+  | 'quota_exhausted'
+  | 'unavailable';
 
 export interface HybridSearchResult {
   internalOffers: SerializedOffer[];
   externalOffers: ExternalOffer[];
   assistantTip?: string;
   usedAi: boolean;
+  aiStatus: HybridSearchAiStatus;
+  aiQuota?: SerializedAiQuota | null;
 }
 
 const LOCAL_SYNONYMS: Record<string, string[]> = {
@@ -111,20 +126,27 @@ function scoreInternalOffer(params: {
   return score;
 }
 
-function hasNaturalLanguageIntent(query: string, tokens: string[]): boolean {
-  if (tokens.length > 2) return true;
-  const normalized = normalizeText(query);
-  return /(algo|para|hoje|presente|barato|jantar|almoco|preciso|quero|ideia|ate\s+\d+|dia das|dia dos)/.test(
-    normalized
-  );
+export async function getAiQuotaForUserAction(
+  idToken: string
+): Promise<SerializedAiQuota | null> {
+  if (!idToken) return null;
+  try {
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    return getUserAiQuota(decoded.uid);
+  } catch {
+    return null;
+  }
 }
 
 export async function searchHybridOffers(params: {
   query?: string;
   citySlug?: string;
+  useAi?: boolean;
+  idToken?: string;
 }): Promise<HybridSearchResult> {
   const query = (params.query ?? '').trim();
   const rawCitySlug = (params.citySlug ?? '').trim();
+  const wantsAi = Boolean(params.useAi);
   const resolvedCity = rawCitySlug
     ? resolveGeographicCity(rawCitySlug).city
     : null;
@@ -147,6 +169,7 @@ export async function searchHybridOffers(params: {
       internalOffers: activeInternal.slice(0, 40),
       externalOffers,
       usedAi: false,
+      aiStatus: 'disabled',
     };
   }
 
@@ -170,45 +193,68 @@ export async function searchHybridOffers(params: {
       (a, b) => b.score - a.score || b.offer.createdAtMs - a.offer.createdAtMs
     );
 
-  // Estágio 2: Gemini apenas se busca tiver > 2 palavras / intenção natural OU < 3 resultados locais
-  const shouldCallGemini =
-    hasNaturalLanguageIntent(query, tokens) || stage1Matches.length < 3;
-
+  // Estágio 2 (IA Gemini): somente quando o usuário solicitar busca com IA e estiver autenticado com cota disponível
   let usedAi = false;
+  let aiStatus: HybridSearchAiStatus = 'disabled';
+  let aiQuota: SerializedAiQuota | null = null;
   let assistantTip: string | undefined;
   let mlQuery = query;
   let finalInternalOffers = stage1Matches.map((item) => item.offer);
 
-  if (shouldCallGemini) {
-    const cityLabel = resolvedCity
-      ? `${resolvedCity.city} - ${resolvedCity.uf}`
-      : undefined;
-    const expansion = await expandHybridSearchIntent(query, cityLabel);
+  if (wantsAi) {
+    let uid: string | null = null;
+    if (params.idToken) {
+      try {
+        const decoded = await adminAuth.verifyIdToken(params.idToken);
+        uid = decoded.uid;
+      } catch {
+        uid = null;
+      }
+    }
 
-    if (expansion) {
-      usedAi = true;
-      assistantTip = expansion.assistantTip;
-      mlQuery = expansion.searchTerms[0] || query;
+    if (!uid) {
+      aiStatus = 'login_required';
+    } else {
+      const quotaResult = await consumeAiSearchQuota(uid);
+      aiQuota = quotaResult.quota;
 
-      const stage2Matches = activeInternal
-        .map((offer) => ({
-          offer,
-          score: scoreInternalOffer({
-            offer,
-            normalizedQuery,
-            tokens,
-            targetCitySlug,
-            intentTags: expansion.intentTags,
-            categories: expansion.categories,
-          }),
-        }))
-        .filter((item) => item.score > (targetCitySlug ? 100 : 0))
-        .sort(
-          (a, b) =>
-            b.score - a.score || b.offer.createdAtMs - a.offer.createdAtMs
-        );
+      if (!quotaResult.allowed) {
+        aiStatus = 'quota_exhausted';
+      } else {
+        const cityLabel = resolvedCity
+          ? `${resolvedCity.city} - ${resolvedCity.uf}`
+          : undefined;
+        const expansion = await expandHybridSearchIntent(query, cityLabel);
 
-      finalInternalOffers = stage2Matches.map((item) => item.offer);
+        if (expansion) {
+          usedAi = true;
+          aiStatus = 'used';
+          assistantTip = expansion.assistantTip;
+          mlQuery = expansion.searchTerms[0] || query;
+
+          const stage2Matches = activeInternal
+            .map((offer) => ({
+              offer,
+              score: scoreInternalOffer({
+                offer,
+                normalizedQuery,
+                tokens,
+                targetCitySlug,
+                intentTags: expansion.intentTags,
+                categories: expansion.categories,
+              }),
+            }))
+            .filter((item) => item.score > (targetCitySlug ? 100 : 0))
+            .sort(
+              (a, b) =>
+                b.score - a.score || b.offer.createdAtMs - a.offer.createdAtMs
+            );
+
+          finalInternalOffers = stage2Matches.map((item) => item.offer);
+        } else {
+          aiStatus = 'unavailable';
+        }
+      }
     }
   }
 
@@ -223,5 +269,7 @@ export async function searchHybridOffers(params: {
     externalOffers,
     assistantTip,
     usedAi,
+    aiStatus,
+    aiQuota,
   };
 }

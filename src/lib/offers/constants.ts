@@ -8,6 +8,10 @@ export const BILLING_PERIOD_MS = BILLING_PERIOD_DAYS * 24 * 60 * 60 * 1000;
 export const GRACE_PERIOD_DAYS = 10;
 export const GRACE_PERIOD_MS = GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000;
 
+export const AI_DAILY_FREE_LIMIT = 3;
+export const AI_CREDITS_PACK_PRICE_BRL = 30;
+export const AI_CREDITS_PACK_AMOUNT = 100;
+
 export const OFFER_CATEGORIES = [
   'Alimentação',
   'Mercado e Bebidas',

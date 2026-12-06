@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto';
 import { genkit, z } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
+import { Timestamp } from 'firebase-admin/firestore';
+import { adminDb } from '@/lib/firebase/admin-sdk';
 import { OFFER_CATEGORIES } from '@/lib/offers/constants';
 
 const HybridSearchExpansionSchema = z.object({
@@ -31,8 +34,13 @@ interface CacheEntry {
 }
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
+const FIRESTORE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 200;
 const semanticCache = new Map<string, CacheEntry>();
+
+function buildSearchCacheDocId(normalizedKey: string): string {
+  return createHash('sha256').update(normalizedKey).digest('hex').slice(0, 40);
+}
 
 function getCached(key: string): HybridSearchExpansion | null {
   const entry = semanticCache.get(key);
@@ -80,6 +88,27 @@ export async function expandHybridSearchIntent(
     return cached;
   }
 
+  const cacheDocId = buildSearchCacheDocId(normalizedKey);
+  try {
+    const fsSnap = await adminDb.collection('searchCache').doc(cacheDocId).get();
+    if (fsSnap.exists) {
+      const fsData = fsSnap.data() as {
+        value?: HybridSearchExpansion;
+        expiresAtMs?: number;
+      };
+      if (
+        fsData?.value &&
+        typeof fsData.expiresAtMs === 'number' &&
+        fsData.expiresAtMs > Date.now()
+      ) {
+        setCached(normalizedKey, fsData.value);
+        return fsData.value;
+      }
+    }
+  } catch {
+    // Fallback silencioso para não interromper a busca caso o cache falhe
+  }
+
   const ai = getGenkitClient();
   if (!ai) {
     return null;
@@ -110,6 +139,18 @@ export async function expandHybridSearchIntent(
     }
 
     setCached(normalizedKey, output);
+    void adminDb
+      .collection('searchCache')
+      .doc(cacheDocId)
+      .set({
+        query: query.trim().toLowerCase(),
+        cityLabel: cityLabel || '',
+        value: output,
+        expiresAtMs: Date.now() + FIRESTORE_CACHE_TTL_MS,
+        updatedAt: Timestamp.now(),
+      })
+      .catch(() => undefined);
+
     return output;
   } catch (error) {
     console.warn('[ai/genkit] Falha na expansão semântica Gemini:', error);

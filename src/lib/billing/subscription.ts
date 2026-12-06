@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase/admin-sdk';
+import { computeAiQuotaState } from '@/lib/billing/ai-credits';
 import {
   BILLING_PERIOD_MS,
   GRACE_PERIOD_MS,
@@ -193,6 +194,7 @@ export async function evaluateAndSyncUserSubscription(params: {
         graceDaysRemaining: 0,
         activeDaysRemaining: 0,
       },
+      aiQuota: computeAiQuotaState(undefined, nowMs),
     };
   }
 
@@ -226,6 +228,7 @@ export async function evaluateAndSyncUserSubscription(params: {
     state: typeof data.state === 'string' ? data.state : undefined,
     citySlug: typeof data.citySlug === 'string' ? data.citySlug : undefined,
     subscription: evaluated,
+    aiQuota: computeAiQuotaState(data, nowMs),
   };
 }
 
@@ -266,6 +269,7 @@ export async function activateSubscriptionFromPayment(params: {
     tx.set(paymentRef, {
       paymentId: params.paymentId,
       userId: params.userId,
+      purchaseType: 'subscription',
       amount: params.amount,
       currency: 'BRL',
       status: params.status,
