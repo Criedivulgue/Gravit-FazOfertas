@@ -15,20 +15,11 @@ export function MercadoLivreSection({
   }
 
   return (
-    <section aria-label="Achados no Mercado Livre" className="space-y-3 pt-2">
-      <div className="px-4 sm:px-1">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-50">
-            <span aria-hidden="true">🛍️</span>
-            Achados no Mercado Livre
-          </h2>
-          <span className="rounded-full bg-[#FFE600] px-2 py-0.5 text-[10px] font-bold text-zinc-900">
-            Parceiro
-          </span>
-        </div>
-        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-          Ofertas selecionadas enquanto nossa vitrine local cresce.
-        </p>
+    <section aria-label="Integrado ao MercadoLivre" className="space-y-2 pt-1">
+      <div className="flex justify-end px-4 sm:px-1">
+        <span className="rounded-full bg-[#FFE600] px-2.5 py-0.5 text-[10px] font-bold text-zinc-900 shadow-xs">
+          Integrado ao MercadoLivre
+        </span>
       </div>
 
       <div className="space-y-0 sm:space-y-4">
