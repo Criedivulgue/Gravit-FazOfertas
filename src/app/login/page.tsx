@@ -14,12 +14,13 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
-import {
-  getCentralAuthUrl,
-  isInAppBrowser,
-  isProductionCitySubdomain,
-  isSafeReturnToUrl,
-} from '@/lib/auth/cross-domain';
+
+function isInAppBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Instagram|FBAN|FBAV|WhatsApp|TikTok|Line\/|Musical\.ly|Snapchat/i.test(
+    navigator.userAgent || ''
+  );
+}
 
 function LoginContent() {
   const router = useRouter();
@@ -39,11 +40,7 @@ function LoginContent() {
   const returnTo = searchParams.get('returnTo');
 
   const navigateAfterAuth = useCallback(() => {
-    if (returnTo && isSafeReturnToUrl(returnTo)) {
-      if (returnTo.startsWith('http')) {
-        window.location.replace(returnTo);
-        return;
-      }
+    if (returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//')) {
       router.replace(returnTo);
       return;
     }
@@ -55,22 +52,14 @@ function LoginContent() {
   }, []);
 
   useEffect(() => {
-    if (loading) return;
-    if (!user && isProductionCitySubdomain()) {
-      window.location.replace(getCentralAuthUrl('/login', searchParams));
-      return;
-    }
-    if (user) {
+    if (!loading && user) {
       navigateAfterAuth();
     }
-  }, [loading, user, searchParams, navigateAfterAuth]);
+  }, [loading, user, navigateAfterAuth]);
 
   async function handleCopyLink() {
     try {
-      const targetUrl = isProductionCitySubdomain()
-        ? getCentralAuthUrl('/login', searchParams)
-        : window.location.href;
-      await navigator.clipboard.writeText(targetUrl);
+      await navigator.clipboard.writeText(window.location.href);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 3000);
     } catch {
@@ -81,11 +70,6 @@ function LoginContent() {
   }
 
   async function handleGoogle() {
-    if (isProductionCitySubdomain()) {
-      window.location.replace(getCentralAuthUrl('/login', searchParams));
-      return;
-    }
-
     setError(null);
     setSubmitting(true);
     try {
@@ -96,7 +80,10 @@ function LoginContent() {
       const message =
         err instanceof Error ? err.message : 'Erro ao entrar com Google.';
 
-      if (code === 'auth/popup-closed-by-user' || message.includes('auth/popup-closed-by-user')) {
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        message.includes('auth/popup-closed-by-user')
+      ) {
         setError('Login cancelado. Tente novamente.');
       } else if (code === 'auth/popup-blocked') {
         setError(
@@ -105,10 +92,6 @@ function LoginContent() {
       } else if (code === 'auth/operation-not-supported-in-this-environment') {
         setError(
           'Este navegador interno não suporta login do Google. Abra no Chrome/Safari ou use E-mail e Senha abaixo.'
-        );
-      } else if (code === 'auth/unauthorized-domain') {
-        setError(
-          'Este subdomínio precisa autenticar no domínio principal ou via E-mail e Senha abaixo.'
         );
       } else {
         setError('Não foi possível concluir o login com Google.');

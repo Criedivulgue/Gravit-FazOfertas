@@ -7,26 +7,10 @@ import { getOfferDaysRemaining } from '@/lib/offers/serialize';
 import { formatBRL } from '@/lib/utils';
 import type { SerializedOffer } from '@/types';
 
-const ROOT_DOMAIN = (
-  process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'fazofertas.com'
-).toLowerCase();
-
-function buildCityHref(citySlug: string): string {
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname.toLowerCase();
-    if (host.endsWith(ROOT_DOMAIN)) {
-      return `https://${citySlug}.${ROOT_DOMAIN}`;
-    }
-  }
-  return `/cidade/${citySlug}`;
-}
-
 export function OfferCard({ offer }: { offer: SerializedOffer }) {
   const [copied, setCopied] = useState(false);
   const daysLeft = getOfferDaysRemaining(offer.expiresAtMs);
-
-  const cityHref = buildCityHref(offer.citySlug);
-  const isExternalCityUrl = cityHref.startsWith('http');
+  const cityHref = `/cidade/${offer.citySlug}`;
 
   const whatsappText = encodeURIComponent(
     `Olá! Vi sua oferta "${offer.title}" por ${formatBRL(offer.price)} no FazOfertas (${offer.city}/${offer.state}) e quero garantir!`
@@ -34,14 +18,10 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
   const whatsappUrl = `https://wa.me/${offer.ownerWhatsapp}?text=${whatsappText}`;
 
   async function handleShare() {
-    const isCustomDomain =
-      typeof window !== 'undefined' &&
-      window.location.hostname.toLowerCase().endsWith(ROOT_DOMAIN);
-    const shareUrl = isCustomDomain
-      ? `https://${offer.citySlug}.${ROOT_DOMAIN}/#${offer.id}`
-      : typeof window !== 'undefined'
-        ? `${window.location.origin}/cidade/${offer.citySlug}#${offer.id}`
-        : `/cidade/${offer.citySlug}#${offer.id}`;
+    const shareUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${cityHref}#${offer.id}`
+        : `${cityHref}#${offer.id}`;
     const shareData = {
       title: `${offer.title} — ${formatBRL(offer.price)}`,
       text: `Oferta em ${offer.city}/${offer.state}: ${offer.title}`,
@@ -90,23 +70,13 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
             <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
               {offer.ownerName}
             </p>
-            {isExternalCityUrl ? (
-              <a
-                href={cityHref}
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition hover:text-[#E1306C] dark:text-zinc-400"
-              >
-                <MapPin className="h-3 w-3 text-[#E1306C]" />
-                {offer.city}/{offer.state}
-              </a>
-            ) : (
-              <Link
-                href={cityHref}
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition hover:text-[#E1306C] dark:text-zinc-400"
-              >
-                <MapPin className="h-3 w-3 text-[#E1306C]" />
-                {offer.city}/{offer.state}
-              </Link>
-            )}
+            <Link
+              href={cityHref}
+              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition hover:text-[#E1306C] dark:text-zinc-400"
+            >
+              <MapPin className="h-3 w-3 text-[#E1306C]" />
+              {offer.city}/{offer.state}
+            </Link>
           </div>
         </div>
 

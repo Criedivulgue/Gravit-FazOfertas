@@ -25,7 +25,6 @@ import {
 } from '@/app/actions/account';
 import { deleteOffer, renewOffer } from '@/app/actions/offers';
 import { useAuth } from '@/context/AuthContext';
-import { getCentralAuthUrl } from '@/lib/auth/cross-domain';
 import { MAX_ACTIVE_OFFERS } from '@/lib/offers/constants';
 import {
   getOfferDaysRemaining,
@@ -71,16 +70,11 @@ function AccountContent() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      const loginUrl = getCentralAuthUrl('/login', searchParams);
-      if (loginUrl.startsWith('http')) {
-        window.location.replace(loginUrl);
-      } else {
-        router.replace(loginUrl);
-      }
+      router.replace('/login');
       return;
     }
     void loadAccount();
-  }, [authLoading, user, router, searchParams, loadAccount]);
+  }, [authLoading, user, router, loadAccount]);
 
   useEffect(() => {
     const paymentStatus = searchParams.get('payment');

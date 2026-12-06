@@ -1,6 +1,6 @@
 # FazOfertas — Guia Técnico e Onboarding de Desenvolvedores
 
-Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para todos os municípios do Brasil, PWA instalável, Busca Hiper Inteligente com Gemini, assinatura mensal de **R$ 30,00** via MercadoPago e painel de Super Administrador.
+Feed de ofertas locais estilo Instagram, mobile-first, com páginas dedicadas para todos os municípios do Brasil (`/cidade/[citySlug]`), PWA instalável, Busca Hiper Inteligente com Gemini, assinatura mensal de **R$ 30,00** via MercadoPago e painel de Super Administrador.
 
 ---
 
@@ -33,11 +33,10 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 - [`firebase.json`](firebase.json): aponta `firestore.rules`, `firestore.indexes.json` e `storage.rules`.
 - [`.env.local.example`](.env.local.example): modelo de variáveis locais.
 
-### Motor Territorial & Subdomínios
+### Motor Territorial (Domínio Único `/cidade/[citySlug]`)
 - [`src/lib/locations.json`](src/lib/locations.json): base IBGE com 27 estados/DF e 5.564 municípios.
 - [`src/lib/city-resolution.ts`](src/lib/city-resolution.ts): `normalizeToSlug`, `resolveGeographicCity` (prioridade absoluta às 27 capitais + desambiguação por UF + flag `shouldRedirect` para canônicos como `belem-pa` → `belem`), `searchCities`.
-- [`src/middleware.ts`](src/middleware.ts): extrai subdomínio de `x-forwarded-host`/`host` (`*.fazofertas.com` e `*.localhost`), ignora domínios base e plataformas (`*.hosted.app`, `*.web.app`, `*.firebaseapp.com`, `*.run.app`), redireciona canônicos (308) e reescreve `/` silenciosamente para `/cidade/[citySlug]`.
-- [`src/app/robots.ts`](src/app/robots.ts): bloqueia `/cidade/`, `/account` e `/api/`.
+- [`src/app/robots.ts`](src/app/robots.ts): libera `/cidade/` para SEO e bloqueia `/account`, `/admin` e `/api/`.
 
 ### PWA
 - [`public/manifest.webmanifest`](public/manifest.webmanifest) e ícones PNG em `public/icons/` (`192`, `256`, `384`, `512`).
@@ -46,7 +45,7 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 
 ### Feed Híbrido, Busca IA & Páginas Públicas
 - [`src/app/page.tsx`](src/app/page.tsx): Home Nacional (ISR `revalidate = 60`) com `<OfferFeedClient />` — Bloco 1 (Ofertas Locais do Firestore no topo) + Bloco 2 (Achados no Mercado Livre logo abaixo).
-- [`src/app/cidade/[citySlug]/page.tsx`](src/app/cidade/%5BcitySlug%5D/page.tsx): página municipal com ISR (`revalidate = 300`), `generateMetadata` dinâmico (`buildCityCanonicalUrl` apontando para `.hosted.app/cidade/[citySlug]` enquanto `fazofertas.com` não estiver registrado) e JSON-LD.
+- [`src/app/cidade/[citySlug]/page.tsx`](src/app/cidade/%5BcitySlug%5D/page.tsx): página municipal com ISR (`revalidate = 300`), `generateMetadata` dinâmico (`buildCityCanonicalUrl` apontando para `/cidade/[citySlug]` no domínio principal) e JSON-LD.
 - [`src/app/como-funciona/page.tsx`](src/app/como-funciona/page.tsx): explicação em 4 passos.
 - [`src/components/feed/OfferCard.tsx`](src/components/feed/OfferCard.tsx), [`SmartSearchBar.tsx`](src/components/feed/SmartSearchBar.tsx) (`SmartOfferSearchBar` com campo de cidade colapsável no mobile e chips rápidos), [`MercadoLivreSection.tsx`](src/components/feed/MercadoLivreSection.tsx), [`OfferFeedClient.tsx`](src/components/feed/OfferFeedClient.tsx).
 - [`src/lib/offers/queries.ts`](src/lib/offers/queries.ts): query pública com trava tripla (`status == 'active'`, `isOwnerBlocked == false`, `expiresAt > now`).
@@ -111,7 +110,7 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
    ```
 3. URLs locais:
    - Home Nacional: `http://localhost:3000`
-   - Subdomínio de cidade (teste local): `http://recife.localhost:3000`
+   - Página de cidade (teste local): `http://localhost:3000/cidade/recife`
    - Super Admin: `http://localhost:3000/admin` (entrando com `fazofertas@gmail.com`)
 4. Validação obrigatória antes de commits:
    ```powershell
@@ -129,5 +128,5 @@ Feed de ofertas locais estilo Instagram, mobile-first, com subdomínios para tod
 4. **Cloud Scheduler:** agendar chamada diária (GET/POST) para `https://fazofertas--fazofertas.us-east4.hosted.app/api/cron/enforce-rules` com header `Authorization: Bearer <CRON_SECRET>`.
 5. **Quando registrar `fazofertas.com`:**
    - Atualizar `NEXT_PUBLIC_APP_URL` em [`apphosting.yaml`](apphosting.yaml) para `https://fazofertas.com`.
-   - Configurar domínio personalizado + registro DNS curinga `*.fazofertas.com` no App Hosting.
+   - Configurar o domínio principal `fazofertas.com` (e `www.fazofertas.com`) no App Hosting e nos Domínios Autorizados do Firebase Authentication (sem precisar de wildcard DNS `*.fazofertas.com`).
    - Atualizar a URL do Webhook no MercadoPago para `https://fazofertas.com/api/webhook/mercadopago`.

@@ -12,7 +12,6 @@ import {
   createUserWithEmailAndPassword,
   getRedirectResult,
   onAuthStateChanged,
-  signInWithCustomToken,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
@@ -20,11 +19,6 @@ import {
   updateProfile,
   type User,
 } from 'firebase/auth';
-import {
-  clearCrossDomainAuthCookie,
-  isProductionCitySubdomain,
-  setCrossDomainAuthCookie,
-} from '@/lib/auth/cross-domain';
 import { auth, googleProvider } from '@/lib/firebase/client';
 
 interface AuthContextValue {
@@ -52,41 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.warn('[Auth] Redirect result warning:', err);
     });
 
-    let hasAttemptedSync = false;
-
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        try {
-          const token = await currentUser.getIdToken();
-          setCrossDomainAuthCookie(token);
-        } catch {
-          // Ignora falha eventual ao sincronizar cookie SSO
-        }
-        setUser(currentUser);
-        setLoading(false);
-        return;
-      }
-
-      if (!hasAttemptedSync && isProductionCitySubdomain()) {
-        hasAttemptedSync = true;
-        try {
-          const res = await fetch('/api/auth/sync', { method: 'POST' });
-          if (res.ok) {
-            const data = (await res.json()) as {
-              authenticated?: boolean;
-              customToken?: string;
-            };
-            if (data.authenticated && data.customToken) {
-              await signInWithCustomToken(auth, data.customToken);
-              return;
-            }
-          }
-        } catch (err) {
-          console.warn('[Auth] Erro na sincronização SSO:', err);
-        }
-      }
-
-      setUser(null);
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
       setLoading(false);
     });
 
@@ -125,7 +86,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    clearCrossDomainAuthCookie();
     await signOut(auth);
   }, []);
 

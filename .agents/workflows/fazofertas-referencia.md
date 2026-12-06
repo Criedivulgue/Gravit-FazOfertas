@@ -22,15 +22,15 @@ Este documento resume as decisões arquiteturais e travas de segurança do **Faz
 
 ---
 
-## 2. Travas de Infraestrutura, SEO & Subdomínios
+## 2. Travas de Infraestrutura & SEO (Domínio Único)
 
 1. **Proibido `force-dynamic` e `cache: 'no-store'` que quebrem ISR ([`src/app/cidade/[citySlug]/page.tsx`](../../src/app/cidade/%5BcitySlug%5D/page.tsx) e [`src/lib/mercadolivre-api.ts`](../../src/lib/mercadolivre-api.ts)):**
    - Manter `export const revalidate = 300;` em `/cidade/[citySlug]` e `next: { revalidate: 1200 }` no `fetch` do Mercado Livre para evitar explosão de leituras no Firestore.
-   - Enquanto `fazofertas.com` não estiver registrado, `NEXT_PUBLIC_APP_URL` em [`apphosting.yaml`](../../apphosting.yaml) aponta para `https://fazofertas--fazofertas.us-east4.hosted.app`, e `buildCityCanonicalUrl` / `OfferCard.handleShare` geram URLs `.hosted.app/cidade/[citySlug]` válidas automaticamente.
-2. **Subdomínios e Capitais ([`src/lib/city-resolution.ts`](../../src/lib/city-resolution.ts) e [`src/middleware.ts`](../../src/middleware.ts)):**
-   - As 27 capitais têm prioridade absoluta sem sufixo de UF (`belem`, `palmas`, `sao-paulo`). Acessos com UF (`belem-pa`) redirecionam 308 para o canônico (`belem`).
-   - O middleware ignora `*.hosted.app`, `*.web.app`, `*.firebaseapp.com`, `*.run.app`, `www`, `localhost` e rotas globais (`/account`, `/login`, `/como-funciona`, `/admin`, `/api`, `/_next`).
-   - Observação: `/admin` também deve permanecer acessível diretamente sem rewrite municipal se acessado no domínio raiz. (Se precisar acessar `/admin` a partir de um subdomínio, adicione `'/admin'` em `PASSTHROUGH_PATHS` em `src/middleware.ts`).
+   - Enquanto `fazofertas.com` não estiver registrado, `NEXT_PUBLIC_APP_URL` em [`apphosting.yaml`](../../apphosting.yaml) aponta para `https://fazofertas--fazofertas.us-east4.hosted.app`, e `buildCityCanonicalUrl` / `OfferCard.handleShare` geram URLs `/cidade/[citySlug]` no domínio principal automaticamente.
+2. **Rotas Municipais e Capitais ([`src/lib/city-resolution.ts`](../../src/lib/city-resolution.ts) e [`src/app/robots.ts`](../../src/app/robots.ts)):**
+   - O FazOfertas opera em **domínio único** com rotas `/cidade/[citySlug]` (sem wildcard `*.fazofertas.com`).
+   - As 27 capitais têm prioridade absoluta sem sufixo de UF (`belem`, `palmas`, `sao-paulo`). Acessos com UF (`/cidade/belem-pa`) redirecionam para o canônico (`/cidade/belem`).
+   - `robots.ts` permite indexação de `/cidade/` e bloqueia `/account`, `/admin` e `/api/`.
 3. **Headers Obrigatórios ([`next.config.mjs`](../../next.config.mjs)):**
    - `Cross-Origin-Opener-Policy: same-origin-allow-popups` em `/(.*)` (necessário para `signInWithPopup` do Google).
    - `Cache-Control: no-cache, no-store, must-revalidate` e `Service-Worker-Allowed: /` em `/sw.js`.

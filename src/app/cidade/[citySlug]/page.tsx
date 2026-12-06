@@ -10,19 +10,12 @@ import { getActiveFeedOffers } from '@/lib/offers/queries';
 
 export const revalidate = 300;
 
-const ROOT_DOMAIN = (
-  process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'fazofertas.com'
-).toLowerCase();
-
 function buildCityCanonicalUrl(canonicalSlug: string): string {
   const appUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
     'https://fazofertas--fazofertas.us-east4.hosted.app'
   ).replace(/\/+$/, '');
 
-  if (appUrl.toLowerCase().includes(ROOT_DOMAIN)) {
-    return `https://${canonicalSlug}.${ROOT_DOMAIN}`;
-  }
   return `${appUrl}/cidade/${canonicalSlug}`;
 }
 
