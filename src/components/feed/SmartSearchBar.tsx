@@ -232,7 +232,11 @@ export function SmartOfferSearchBar({
           </label>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full bg-[#FFE600] px-2.5 py-0.5 text-[10px] font-bold text-zinc-900 shadow-xs">
+            Integrado ao MercadoLivre
+          </span>
+
           {user && aiQuota ? (
             <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
               IA:{' '}

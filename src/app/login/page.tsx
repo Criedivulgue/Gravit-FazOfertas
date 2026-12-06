@@ -1,14 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Loader2, Mail, Lock, User as UserIcon } from 'lucide-react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  Loader2,
+  Lock,
+  Mail,
+  User as UserIcon,
+} from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
+import {
+  getCentralAuthUrl,
+  isInAppBrowser,
+  isProductionCitySubdomain,
+  isSafeReturnToUrl,
+} from '@/lib/auth/cross-domain';
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading, signInWithGoogle, signInWithEmail, signUpWithEmail } =
     useAuth();
 
@@ -18,27 +33,86 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isInApp, setIsInApp] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const returnTo = searchParams.get('returnTo');
+
+  const navigateAfterAuth = useCallback(() => {
+    if (returnTo && isSafeReturnToUrl(returnTo)) {
+      if (returnTo.startsWith('http')) {
+        window.location.replace(returnTo);
+        return;
+      }
+      router.replace(returnTo);
+      return;
+    }
+    router.replace('/account');
+  }, [returnTo, router]);
 
   useEffect(() => {
-    if (!loading && user) {
-      router.replace('/account');
+    setIsInApp(isInAppBrowser());
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user && isProductionCitySubdomain()) {
+      window.location.replace(getCentralAuthUrl('/login', searchParams));
+      return;
     }
-  }, [loading, user, router]);
+    if (user) {
+      navigateAfterAuth();
+    }
+  }, [loading, user, searchParams, navigateAfterAuth]);
+
+  async function handleCopyLink() {
+    try {
+      const targetUrl = isProductionCitySubdomain()
+        ? getCentralAuthUrl('/login', searchParams)
+        : window.location.href;
+      await navigator.clipboard.writeText(targetUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 3000);
+    } catch {
+      setError(
+        'Toque nos 3 pontinhos (⋮) no topo direito e escolha "Abrir no Chrome / Navegador".'
+      );
+    }
+  }
 
   async function handleGoogle() {
+    if (isProductionCitySubdomain()) {
+      window.location.replace(getCentralAuthUrl('/login', searchParams));
+      return;
+    }
+
     setError(null);
     setSubmitting(true);
     try {
       await signInWithGoogle();
-      router.replace('/account');
+      navigateAfterAuth();
     } catch (err) {
+      const code = (err as { code?: string }).code ?? '';
       const message =
         err instanceof Error ? err.message : 'Erro ao entrar com Google.';
-      setError(
-        message.includes('auth/popup-closed-by-user')
-          ? 'Login cancelado. Tente novamente.'
-          : 'Não foi possível concluir o login com Google.'
-      );
+
+      if (code === 'auth/popup-closed-by-user' || message.includes('auth/popup-closed-by-user')) {
+        setError('Login cancelado. Tente novamente.');
+      } else if (code === 'auth/popup-blocked') {
+        setError(
+          'O navegador bloqueou a janela do Google. Se estiver no WhatsApp, abra no Chrome/Safari ou entre com E-mail e Senha abaixo.'
+        );
+      } else if (code === 'auth/operation-not-supported-in-this-environment') {
+        setError(
+          'Este navegador interno não suporta login do Google. Abra no Chrome/Safari ou use E-mail e Senha abaixo.'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        setError(
+          'Este subdomínio precisa autenticar no domínio principal ou via E-mail e Senha abaixo.'
+        );
+      } else {
+        setError('Não foi possível concluir o login com Google.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -59,7 +133,7 @@ export default function LoginPage() {
         }
         await signUpWithEmail(name, email.trim(), password);
       }
-      router.replace('/account');
+      navigateAfterAuth();
     } catch (err) {
       const code = (err as { code?: string }).code ?? '';
       if (
@@ -97,6 +171,36 @@ export default function LoginPage() {
           {error ? (
             <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
               {error}
+            </div>
+          ) : null}
+
+          {isInApp ? (
+            <div className="mb-4 space-y-2 rounded-xl border border-amber-300/60 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <p className="leading-relaxed">
+                  <strong>Acessando pelo WhatsApp ou Instagram?</strong> O
+                  botão do Google costuma ser bloqueado aqui dentro. Você pode{' '}
+                  <strong>entrar ou criar conta com E-mail e Senha abaixo</strong>{' '}
+                  ou abrir no Chrome/Safari:
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  void handleCopyLink();
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-400/50 bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-zinc-900 transition hover:bg-white dark:bg-zinc-900 dark:text-zinc-100"
+              >
+                {copiedLink ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedLink
+                  ? 'Link copiado! Cole no Chrome ou Safari'
+                  : 'Copiar link para abrir no Chrome / Safari'}
+              </button>
             </div>
           ) : null}
 
@@ -230,5 +334,21 @@ export default function LoginPage() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <AppShell>
+          <div className="flex min-h-[60vh] items-center justify-center">
+            <Loader2 className="h-7 w-7 animate-spin text-[#E1306C]" />
+          </div>
+        </AppShell>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }

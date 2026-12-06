@@ -16,6 +16,10 @@ import {
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
+import {
+  getCentralAuthUrl,
+  isProductionCitySubdomain,
+} from '@/lib/auth/cross-domain';
 import { cn } from '@/lib/utils';
 
 export function AppShell({
@@ -29,10 +33,23 @@ export function AppShell({
   const { user } = useAuth();
   const { isInstallable, promptInstall } = usePWAInstall();
   const [isDark, setIsDark] = useState(true);
+  const [inSubdomain, setInSubdomain] = useState(false);
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains('dark'));
+    setInSubdomain(isProductionCitySubdomain());
   }, []);
+
+  const authHref = user
+    ? getCentralAuthUrl('/account')
+    : getCentralAuthUrl(
+        '/login',
+        inSubdomain && typeof window !== 'undefined'
+          ? `returnTo=${encodeURIComponent(window.location.href)}`
+          : undefined
+      );
+  const publishHref = getCentralAuthUrl('/account', 'new=1');
+  const accountHref = getCentralAuthUrl('/account');
 
   function toggleTheme() {
     const nextDark = !isDark;
@@ -92,18 +109,33 @@ export function AppShell({
               </button>
             ) : null}
 
-            <Link
-              href={user ? '/account' : '/login'}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition',
-                user
-                  ? 'border border-[#DBDBDB] bg-white text-zinc-900 hover:bg-zinc-50 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100'
-                  : 'bg-ig-gradient text-white shadow-sm hover:opacity-90'
-              )}
-            >
-              <UserIcon className="h-3.5 w-3.5" />
-              {user ? 'Minha Conta' : 'Entrar'}
-            </Link>
+            {inSubdomain ? (
+              <a
+                href={authHref}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition',
+                  user
+                    ? 'border border-[#DBDBDB] bg-white text-zinc-900 hover:bg-zinc-50 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100'
+                    : 'bg-ig-gradient text-white shadow-sm hover:opacity-90'
+                )}
+              >
+                <UserIcon className="h-3.5 w-3.5" />
+                {user ? 'Minha Conta' : 'Entrar'}
+              </a>
+            ) : (
+              <Link
+                href={user ? '/account' : '/login'}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition',
+                  user
+                    ? 'border border-[#DBDBDB] bg-white text-zinc-900 hover:bg-zinc-50 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100'
+                    : 'bg-ig-gradient text-white shadow-sm hover:opacity-90'
+                )}
+              >
+                <UserIcon className="h-3.5 w-3.5" />
+                {user ? 'Minha Conta' : 'Entrar'}
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -138,13 +170,23 @@ export function AppShell({
             <span>Buscar</span>
           </Link>
 
-          <Link
-            href="/account?new=1"
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#E1306C]"
-          >
-            <PlusSquare className="h-6 w-6" />
-            <span>Publicar</span>
-          </Link>
+          {inSubdomain ? (
+            <a
+              href={publishHref}
+              className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#E1306C]"
+            >
+              <PlusSquare className="h-6 w-6" />
+              <span>Publicar</span>
+            </a>
+          ) : (
+            <Link
+              href="/account?new=1"
+              className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#E1306C]"
+            >
+              <PlusSquare className="h-6 w-6" />
+              <span>Publicar</span>
+            </Link>
+          )}
 
           <Link
             href="/como-funciona"
@@ -159,18 +201,33 @@ export function AppShell({
             <span>Como Funciona</span>
           </Link>
 
-          <Link
-            href="/account"
-            className={cn(
-              'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
-              pathname === '/account' || pathname === '/login'
-                ? 'text-[#E1306C]'
-                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-            )}
-          >
-            <UserIcon className="h-5 w-5" />
-            <span>Conta</span>
-          </Link>
+          {inSubdomain ? (
+            <a
+              href={accountHref}
+              className={cn(
+                'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
+                pathname === '/account' || pathname === '/login'
+                  ? 'text-[#E1306C]'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+              )}
+            >
+              <UserIcon className="h-5 w-5" />
+              <span>Conta</span>
+            </a>
+          ) : (
+            <Link
+              href="/account"
+              className={cn(
+                'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
+                pathname === '/account' || pathname === '/login'
+                  ? 'text-[#E1306C]'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+              )}
+            >
+              <UserIcon className="h-5 w-5" />
+              <span>Conta</span>
+            </Link>
+          )}
         </div>
       </nav>
     </div>

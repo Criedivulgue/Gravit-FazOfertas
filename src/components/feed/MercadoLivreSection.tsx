@@ -15,13 +15,7 @@ export function MercadoLivreSection({
   }
 
   return (
-    <section aria-label="Integrado ao MercadoLivre" className="space-y-2 pt-1">
-      <div className="flex justify-end px-4 sm:px-1">
-        <span className="rounded-full bg-[#FFE600] px-2.5 py-0.5 text-[10px] font-bold text-zinc-900 shadow-xs">
-          Integrado ao MercadoLivre
-        </span>
-      </div>
-
+    <section aria-label="Integrado ao MercadoLivre" className="pt-1">
       <div className="space-y-0 sm:space-y-4">
         {offers.map((offer) => (
           <article

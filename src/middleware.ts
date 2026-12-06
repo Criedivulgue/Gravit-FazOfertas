@@ -77,7 +77,37 @@ export function middleware(request: NextRequest) {
 
   const hostHeader =
     request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const firstHost = (hostHeader?.split(',')[0]?.trim().toLowerCase() ?? '');
+  const hostnameOnly = firstHost.split(':')[0] ?? '';
   const subdomain = extractSubdomain(hostHeader);
+
+  // Fluxo estilo FazFeira quando o domínio próprio (fazofertas.com) estiver ativo:
+  // Link pode começar em https://fazofertas.com/cidade/sao-paulo (bom para WhatsApp/links)
+  // e redireciona no navegador para https://sao-paulo.fazofertas.com (URL limpa da cidade).
+  const isCustomRootHost =
+    hostnameOnly === ROOT_DOMAIN || hostnameOnly === `www.${ROOT_DOMAIN}`;
+  const isRscOrPrefetch =
+    request.headers.has('rsc') ||
+    request.headers.has('next-router-prefetch') ||
+    request.headers.get('purpose') === 'prefetch';
+
+  if (
+    isCustomRootHost &&
+    !isRscOrPrefetch &&
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    pathname.startsWith('/cidade/')
+  ) {
+    const slug = pathname.slice('/cidade/'.length).split('/')[0]?.trim() ?? '';
+    if (slug) {
+      const resolution = resolveGeographicCity(slug);
+      if (resolution.city?.canonicalSlug) {
+        const targetUrl = request.nextUrl.clone();
+        targetUrl.hostname = `${resolution.city.canonicalSlug}.${ROOT_DOMAIN}`;
+        targetUrl.pathname = '/';
+        return NextResponse.redirect(targetUrl, 308);
+      }
+    }
+  }
 
   if (!subdomain) {
     return NextResponse.next();
@@ -87,10 +117,8 @@ export function middleware(request: NextRequest) {
 
   // Redirecionamento canônico (ex: belem-pa.fazofertas.com -> belem.fazofertas.com)
   if (resolution.shouldRedirect && resolution.canonicalSlug && hostHeader) {
-    const firstHost = hostHeader.split(',')[0]?.trim() ?? '';
     const hasPort = firstHost.includes(':');
     const portPart = hasPort ? `:${firstHost.split(':')[1]}` : '';
-    const hostnameOnly = firstHost.split(':')[0] ?? '';
 
     const suffix = hostnameOnly.endsWith('.localhost')
       ? '.localhost'
@@ -99,6 +127,27 @@ export function middleware(request: NextRequest) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.host = `${resolution.canonicalSlug}${suffix}${portPart}`;
     return NextResponse.redirect(targetUrl, 308);
+  }
+
+  // Em subdomínios de produção (*.fazofertas.com), /login e /account redirecionam para o
+  // domínio raiz autorizado no Firebase Auth, evitando auth/unauthorized-domain.
+  if (
+    hostnameOnly.endsWith(`.${ROOT_DOMAIN}`) &&
+    (pathname === '/login' || pathname.startsWith('/account'))
+  ) {
+    const targetUrl = new URL(`https://${ROOT_DOMAIN}${pathname}`);
+    request.nextUrl.searchParams.forEach((value, key) => {
+      targetUrl.searchParams.set(key, value);
+    });
+    if (pathname === '/login' && !targetUrl.searchParams.get('returnTo')) {
+      const canonicalSub =
+        resolution.canonicalSlug ?? normalizeToSlug(subdomain);
+      targetUrl.searchParams.set(
+        'returnTo',
+        `https://${canonicalSub}.${ROOT_DOMAIN}/`
+      );
+    }
+    return NextResponse.redirect(targetUrl, 307);
   }
 
   // Permitir rotas funcionais globais sem reescrever para /cidade/
