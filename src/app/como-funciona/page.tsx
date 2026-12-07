@@ -50,7 +50,7 @@ const STEPS = [
 export default function ComoFuncionaPage() {
   return (
     <AppShell>
-      <div className="space-y-5 px-4 py-6">
+      <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <div className="rounded-2xl border border-[#DBDBDB] bg-white p-6 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">
           <BrandLogo size={48} className="mx-auto mb-3 h-12 w-12 rounded-2xl" />
           <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">

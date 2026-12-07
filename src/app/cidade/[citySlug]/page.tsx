@@ -67,7 +67,7 @@ export default async function CityPage({ params }: CityPageProps) {
   if (!resolution.city && resolution.ambiguousMatches.length > 0) {
     return (
       <AppShell>
-        <div className="px-4 py-8">
+        <div className="mx-auto max-w-lg px-4 py-8">
           <div className="rounded-2xl border border-[#DBDBDB] bg-white p-6 dark:border-[#262626] dark:bg-zinc-950">
             <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
               Qual cidade você procura?

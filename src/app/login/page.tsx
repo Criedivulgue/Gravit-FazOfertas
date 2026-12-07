@@ -139,7 +139,7 @@ function LoginContent() {
 
   return (
     <AppShell>
-      <div className="px-4 py-8">
+      <div className="mx-auto max-w-lg px-4 py-8">
         <div className="rounded-2xl border border-[#DBDBDB] bg-white p-6 shadow-sm dark:border-[#262626] dark:bg-zinc-950">
           <div className="mb-6 text-center">
             <BrandLogo size={48} className="mx-auto mb-3 h-12 w-12 rounded-2xl" />

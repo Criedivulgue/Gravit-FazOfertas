@@ -49,7 +49,7 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
   return (
     <article
       id={offer.id}
-      className="overflow-hidden border-b border-[#DBDBDB] bg-white dark:border-[#262626] dark:bg-[#09090B] sm:rounded-2xl sm:border"
+      className="flex h-full flex-col overflow-hidden border-b border-[#DBDBDB] bg-white dark:border-[#262626] dark:bg-[#09090B] sm:rounded-2xl sm:border"
     >
       {/* Cabeçalho estilo Instagram */}
       <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -100,8 +100,9 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
       </div>
 
       {/* Bloco de preço, texto e CTA */}
-      <div className="space-y-3 p-4">
-        <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-2">
             <span className="text-2xl font-extrabold tracking-tight text-[#E1306C]">
               {formatBRL(offer.price)}
@@ -135,13 +136,14 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
           </button>
         </div>
 
-        <div>
-          <h2 className="text-base font-bold leading-snug text-zinc-900 dark:text-zinc-50">
-            {offer.title}
-          </h2>
-          <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-            {offer.description}
-          </p>
+          <div>
+            <h2 className="text-base font-bold leading-snug text-zinc-900 dark:text-zinc-50">
+              {offer.title}
+            </h2>
+            <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+              {offer.description}
+            </p>
+          </div>
         </div>
 
         <a

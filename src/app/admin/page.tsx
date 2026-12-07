@@ -291,7 +291,7 @@ export default function SuperAdminPage() {
   if (forbidden) {
     return (
       <AppShell>
-        <div className="px-4 py-8">
+        <div className="mx-auto max-w-lg px-4 py-8">
           <div className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm dark:border-red-900/50 dark:bg-zinc-950">
             <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-red-500" />
             <h1 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
@@ -316,7 +316,7 @@ export default function SuperAdminPage() {
 
   return (
     <AppShell>
-      <div className="space-y-4 px-4 py-5">
+      <div className="mx-auto max-w-3xl space-y-4 px-4 py-5">
         {/* Cabeçalho Super Admin */}
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#DBDBDB] bg-white p-4 shadow-sm dark:border-[#262626] dark:bg-zinc-950">
           <div className="flex items-center gap-2.5">

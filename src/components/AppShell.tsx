@@ -49,7 +49,7 @@ export function AppShell({
     <div className="min-h-screen bg-[#F0F1F4] pb-20 dark:bg-[#0F241C]">
       {/* Barra superior minimalista estilo Instagram */}
       <header className="sticky top-0 z-30 border-b border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#0F241C]/95">
-        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
             <BrandLogo size={32} className="h-8 w-8 rounded-xl" />
             <div className="leading-tight">
@@ -108,8 +108,8 @@ export function AppShell({
         </div>
       </header>
 
-      {/* Conteúdo centralizado mobile-first */}
-      <main className="mx-auto max-w-lg">{children}</main>
+      {/* Conteúdo centralizado responsivo (1 col celular, até 3 cols desktop) */}
+      <main className="mx-auto max-w-6xl">{children}</main>
 
       {/* Barra inferior fixa estilo Instagram */}
       <nav

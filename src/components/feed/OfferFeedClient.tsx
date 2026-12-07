@@ -63,13 +63,13 @@ export function OfferFeedClient({
       />
 
       {assistantTip ? (
-        <div className="mx-3 mt-3 flex items-center gap-2 rounded-xl border border-[#E1306C]/30 bg-pink-50/70 px-3.5 py-2.5 text-xs text-zinc-800 dark:bg-pink-950/30 dark:text-zinc-200">
+        <div className="mx-3 mt-3 flex items-center gap-2 rounded-xl border border-[#E1306C]/30 bg-pink-50/70 px-3.5 py-2.5 text-xs text-zinc-800 dark:bg-pink-950/30 dark:text-zinc-200 sm:mx-4">
           <Sparkles className="h-4 w-4 shrink-0 text-[#E1306C]" />
           <p className="leading-snug">{assistantTip}</p>
         </div>
       ) : null}
 
-      <div className="space-y-5 py-3 sm:px-3 sm:py-4">
+      <div className="space-y-5 py-3 sm:px-4 sm:py-4">
         {/* Ação rápida sempre visível para lojistas anunciarem */}
         <div className="mx-3 rounded-2xl border border-[#DBDBDB] bg-white p-3.5 shadow-xs dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
           <div className="flex items-center gap-2">
@@ -105,7 +105,7 @@ export function OfferFeedClient({
               </span>
             </div>
 
-            <div className="space-y-0 sm:space-y-4">
+            <div className="grid grid-cols-1 gap-0 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
               {internalOffers.map((offer) => (
                 <OfferCard key={offer.id} offer={offer} />
               ))}

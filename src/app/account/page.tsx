@@ -164,7 +164,7 @@ function AccountContent() {
     canPublishByBilling && activeCount < MAX_ACTIVE_OFFERS;
 
   return (
-    <div className="space-y-5 px-4 py-5">
+    <div className="mx-auto max-w-2xl space-y-5 px-4 py-5">
       {/* Cabeçalho do anunciante */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">

@@ -15,12 +15,12 @@ export function MercadoLivreSection({
   }
 
   return (
-    <section aria-label="Integrado ao MercadoLivre" className="pt-1">
-      <div className="space-y-0 sm:space-y-4">
+    <section aria-label="Integraçao com MercadoLive + Ofertas Locais" className="pt-1">
+      <div className="grid grid-cols-1 gap-0 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
         {offers.map((offer) => (
           <article
             key={offer.id}
-            className="overflow-hidden border-b border-[#DBDBDB] bg-white dark:border-[#262626] dark:bg-[#09090B] sm:rounded-2xl sm:border"
+            className="flex h-full flex-col overflow-hidden border-b border-[#DBDBDB] bg-white dark:border-[#262626] dark:bg-[#09090B] sm:rounded-2xl sm:border"
           >
             {/* Cabeçalho estilo Instagram */}
             <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -65,28 +65,30 @@ export function MercadoLivreSection({
             </div>
 
             {/* Preço, Título e CTA externo */}
-            <div className="space-y-3 p-4">
-              <div>
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
-                    {formatBRL(offer.price)}
-                  </span>
-                  {offer.originalPrice && offer.originalPrice > offer.price ? (
-                    <span className="text-xs text-zinc-400 line-through">
-                      De {formatBRL(offer.originalPrice)}
+            <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+              <div className="space-y-2.5">
+                <div>
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
+                      {formatBRL(offer.price)}
                     </span>
+                    {offer.originalPrice && offer.originalPrice > offer.price ? (
+                      <span className="text-xs text-zinc-400 line-through">
+                        De {formatBRL(offer.originalPrice)}
+                      </span>
+                    ) : null}
+                  </div>
+                  {offer.installmentsText ? (
+                    <p className="mt-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                      em até {offer.installmentsText}
+                    </p>
                   ) : null}
                 </div>
-                {offer.installmentsText ? (
-                  <p className="mt-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                    em até {offer.installmentsText}
-                  </p>
-                ) : null}
-              </div>
 
-              <h3 className="line-clamp-2 text-sm font-bold leading-snug text-zinc-900 dark:text-zinc-50">
-                {offer.title}
-              </h3>
+                <h3 className="line-clamp-2 text-sm font-bold leading-snug text-zinc-900 dark:text-zinc-50">
+                  {offer.title}
+                </h3>
+              </div>
 
               <a
                 href={offer.permalink}
