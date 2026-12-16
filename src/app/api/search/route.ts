@@ -5,6 +5,7 @@ import { searchHybridOffers } from '@/app/actions/hybrid-search';
 const SearchRequestSchema = z.object({
   query: z.string().trim().max(160).default(''),
   citySlug: z.string().trim().max(100).optional().default(''),
+  categoryId: z.string().trim().max(60).optional().default(''),
   useAi: z.boolean().optional().default(false),
 });
 
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest) {
     const result = await searchHybridOffers({
       query: parsed.data.query,
       citySlug: parsed.data.citySlug,
+      categoryId: parsed.data.categoryId || undefined,
       useAi: parsed.data.useAi,
       idToken,
     });

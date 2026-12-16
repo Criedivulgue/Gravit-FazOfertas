@@ -6,17 +6,28 @@ import { isSuperAdminDecodedToken } from '@/lib/auth/super-admin';
 import { adminAuth, adminDb } from '@/lib/firebase/admin-sdk';
 import { evaluateAndSyncUserSubscription } from '@/lib/billing/subscription';
 import { resolveGeographicCity } from '@/lib/city-resolution';
+import { MAX_DELIVERY_TERMS_LENGTH } from '@/lib/offers/constants';
 import {
   serializeAdminMessageDoc,
   type SerializedUserProfile,
   serializeOfferDoc,
 } from '@/lib/offers/serialize';
+import { normalizeBrazilWhatsapp } from '@/lib/utils';
 import type { SerializedAdminMessage, SerializedOffer } from '@/types';
 
 const UpdateProfileSchema = z.object({
   displayName: z.string().trim().min(2, 'Nome muito curto.').max(60),
   whatsapp: z.string().trim().max(20).optional().default(''),
   citySlug: z.string().trim().optional().default(''),
+  deliveryTerms: z
+    .string()
+    .trim()
+    .max(
+      MAX_DELIVERY_TERMS_LENGTH,
+      `Os termos devem ter no máximo ${MAX_DELIVERY_TERMS_LENGTH} caracteres.`
+    )
+    .optional()
+    .default(''),
 });
 
 export interface AccountStateResult {
@@ -143,7 +154,20 @@ export async function updateUserProfile(
       };
     }
 
-    const whatsappDigits = parsed.data.whatsapp.replace(/\D/g, '');
+    const rawWhatsapp = parsed.data.whatsapp.trim();
+    const whatsappDigits = rawWhatsapp
+      ? normalizeBrazilWhatsapp(rawWhatsapp)
+      : '';
+    if (
+      whatsappDigits &&
+      (whatsappDigits.length < 12 || whatsappDigits.length > 13)
+    ) {
+      return {
+        ok: false,
+        error: 'Informe um número de WhatsApp válido com DDD (ex: 81999999999).',
+      };
+    }
+
     let cityUpdate: Record<string, string> = {};
 
     if (parsed.data.citySlug) {
@@ -166,6 +190,7 @@ export async function updateUserProfile(
           displayName: parsed.data.displayName,
           ...(whatsappDigits ? { whatsapp: whatsappDigits } : {}),
           ...cityUpdate,
+          deliveryTerms: parsed.data.deliveryTerms,
           updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }

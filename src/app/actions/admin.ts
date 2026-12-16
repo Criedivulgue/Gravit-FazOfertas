@@ -14,6 +14,7 @@ import {
   GRACE_PERIOD_MS,
   SUBSCRIPTION_PRICE_BRL,
 } from '@/lib/offers/constants';
+import { normalizeOfferCategoryLabel } from '@/lib/offers/categories';
 import {
   serializeAdminMessageDoc,
   timestampToMs,
@@ -68,6 +69,7 @@ export interface AdminDashboardKpis {
 export interface AdminCuratedMlOffer {
   id: string;
   title: string;
+  category?: string;
   price: number;
   originalPrice: number | null;
   imageUrl: string;
@@ -281,6 +283,9 @@ export async function getAdminDashboardData(
         return {
           id: docSnap.id,
           title: String(data.title ?? ''),
+          ...(typeof data.category === 'string' && data.category.trim()
+            ? { category: normalizeOfferCategoryLabel(data.category) }
+            : {}),
           price: Number(data.price ?? 0),
           originalPrice:
             typeof data.originalPrice === 'number' && data.originalPrice > 0
@@ -429,6 +434,7 @@ const CuratedMlOfferSchema = z.object({
   imageUrl: z.string().trim().url('Informe a URL da foto do produto.'),
   price: z.coerce.number().positive('O preço deve ser maior que zero.'),
   originalPrice: z.coerce.number().nonnegative().optional(),
+  category: z.string().trim().max(50).optional(),
   installmentsText: z.string().trim().max(60).optional(),
   freeShipping: z.boolean().default(true),
 });
@@ -471,11 +477,15 @@ export async function createCuratedMlOffer(
   }
 
   const upgradedImage = upgradeMlImageUrl(data.imageUrl);
+  const normalizedCategory = data.category
+    ? normalizeOfferCategoryLabel(data.category)
+    : undefined;
 
   try {
     const docRef = adminDb.collection('curated_ml_offers').doc();
     const record = {
       title: data.title,
+      ...(normalizedCategory ? { category: normalizedCategory } : {}),
       permalink: affiliatePermalink,
       imageUrl: upgradedImage,
       price: Number(data.price.toFixed(2)),
@@ -499,6 +509,7 @@ export async function createCuratedMlOffer(
       offer: {
         id: docRef.id,
         title: record.title,
+        ...(normalizedCategory ? { category: normalizedCategory } : {}),
         permalink: record.permalink,
         imageUrl: record.imageUrl,
         price: record.price,

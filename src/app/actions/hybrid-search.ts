@@ -8,6 +8,10 @@ import {
 import { resolveGeographicCity } from '@/lib/city-resolution';
 import { adminAuth } from '@/lib/firebase/admin-sdk';
 import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
+import {
+  findOfferCategoryDefinition,
+  findSearchChipById,
+} from '@/lib/offers/categories';
 import { getActiveFeedOffers } from '@/lib/offers/queries';
 import type { SerializedAiQuota } from '@/lib/offers/serialize';
 import type { ExternalOffer, SerializedOffer } from '@/types';
@@ -141,11 +145,19 @@ export async function getAiQuotaForUserAction(
 export async function searchHybridOffers(params: {
   query?: string;
   citySlug?: string;
+  categoryId?: string;
   useAi?: boolean;
   idToken?: string;
 }): Promise<HybridSearchResult> {
   const query = (params.query ?? '').trim();
   const rawCitySlug = (params.citySlug ?? '').trim();
+  const activeChip = findSearchChipById(params.categoryId);
+  const categoryDef =
+    findOfferCategoryDefinition(params.categoryId) ??
+    (activeChip?.kind === 'category'
+      ? findOfferCategoryDefinition(activeChip.categoryLabel)
+      : undefined);
+  const isDiscoveryChip = activeChip?.kind === 'discovery';
   const wantsAi = Boolean(params.useAi);
   const resolvedCity = rawCitySlug
     ? resolveGeographicCity(rawCitySlug).city
@@ -159,14 +171,30 @@ export async function searchHybridOffers(params: {
     limit: 80,
   });
 
+  const categoryScopedInternal = categoryDef
+    ? activeInternal.filter(
+        (offer) =>
+          findOfferCategoryDefinition(offer.category)?.id === categoryDef.id
+      )
+    : isDiscoveryChip && activeChip?.id === 'relampago'
+      ? [...activeInternal].sort((a, b) => {
+          const aHasDiscount =
+            a.originalPrice && a.originalPrice > a.price ? 1 : 0;
+          const bHasDiscount =
+            b.originalPrice && b.originalPrice > b.price ? 1 : 0;
+          return bHasDiscount - aHasDiscount || b.createdAtMs - a.createdAtMs;
+        })
+      : activeInternal;
+
   if (!query) {
     const externalOffers = await fetchMercadoLivreOffers({
-      query: '',
+      query: isDiscoveryChip ? activeChip.mlQuery : categoryDef?.mlQuery ?? '',
+      categoryId: categoryDef?.id,
       limit: 12,
     });
 
     return {
-      internalOffers: activeInternal.slice(0, 40),
+      internalOffers: categoryScopedInternal.slice(0, 40),
       externalOffers,
       usedAi: false,
       aiStatus: 'disabled',
@@ -176,7 +204,7 @@ export async function searchHybridOffers(params: {
   const normalizedQuery = normalizeText(query);
   const tokens = tokenize(query);
 
-  const stage1Matches = activeInternal
+  const stage1Matches = categoryScopedInternal
     .map((offer) => ({
       offer,
       score: scoreInternalOffer({
@@ -232,7 +260,7 @@ export async function searchHybridOffers(params: {
           assistantTip = expansion.assistantTip;
           mlQuery = expansion.searchTerms[0] || query;
 
-          const stage2Matches = activeInternal
+          const stage2Matches = categoryScopedInternal
             .map((offer) => ({
               offer,
               score: scoreInternalOffer({
@@ -261,6 +289,7 @@ export async function searchHybridOffers(params: {
   // Estágio 3: Busca externa no Mercado Livre (com cache de 20 min)
   const externalOffers = await fetchMercadoLivreOffers({
     query: mlQuery,
+    categoryId: categoryDef?.id,
     limit: 12,
   });
 

@@ -18,6 +18,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { AiCreditsCard } from '@/components/account/AiCreditsCard';
 import { OfferFormModal } from '@/components/account/OfferFormModal';
+import { StoreProfileCard } from '@/components/account/StoreProfileCard';
 import { SubscriptionCard } from '@/components/account/SubscriptionCard';
 import {
   markAdminMessageAsRead,
@@ -322,6 +323,13 @@ function AccountContent() {
         onPaymentCompleted={loadAccount}
       />
 
+      {/* Seção 1.75: Perfil da Loja e Termos Padrão */}
+      <StoreProfileCard
+        profile={profile}
+        getIdToken={getIdToken}
+        onSaved={loadAccount}
+      />
+
       {/* Seção 2: Minhas Ofertas (Contador X / 10 ativas) */}
       <section className="rounded-2xl border border-[#DBDBDB] bg-white p-5 shadow-sm dark:border-[#262626] dark:bg-zinc-950">
         <div className="flex items-center justify-between gap-3">
@@ -471,6 +479,7 @@ function AccountContent() {
         defaultCitySlug={profile.citySlug}
         defaultWhatsapp={profile.whatsapp}
         defaultOwnerName={profile.displayName}
+        defaultDeliveryTerms={profile.deliveryTerms}
         onClose={() => setModalOpen(false)}
         onSaved={loadAccount}
       />

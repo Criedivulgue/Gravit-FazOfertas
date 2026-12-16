@@ -1,4 +1,5 @@
 import type { Timestamp } from 'firebase-admin/firestore';
+import { findOfferCategoryDefinition } from '@/lib/offers/categories';
 import type {
   AdminMessageTargetType,
   AdminMessageType,
@@ -38,6 +39,7 @@ export interface SerializedUserProfile {
   city?: string;
   state?: string;
   citySlug?: string;
+  deliveryTerms?: string;
   isSuperAdmin?: boolean;
   subscription: SerializedSubscription;
   aiQuota: SerializedAiQuota;
@@ -76,6 +78,14 @@ export function serializeOfferDoc(
       ? 'expired'
       : rawStatus;
 
+  const rawCategory = String(data.category ?? '').trim();
+  const normalizedCategory =
+    findOfferCategoryDefinition(rawCategory)?.label ?? (rawCategory || 'Outros');
+  const deliveryTerms =
+    typeof data.deliveryTerms === 'string' && data.deliveryTerms.trim()
+      ? data.deliveryTerms.trim()
+      : undefined;
+
   return {
     id,
     ownerId: String(data.ownerId ?? ''),
@@ -87,12 +97,13 @@ export function serializeOfferDoc(
     ownerWhatsapp: String(data.ownerWhatsapp ?? ''),
     title: String(data.title ?? ''),
     description: String(data.description ?? ''),
+    ...(deliveryTerms ? { deliveryTerms } : {}),
     price: Number(data.price ?? 0),
     originalPrice:
       typeof data.originalPrice === 'number' && data.originalPrice > 0
         ? data.originalPrice
         : undefined,
-    category: String(data.category ?? 'Outros'),
+    category: normalizedCategory,
     tags: Array.isArray(data.tags)
       ? data.tags.map((tag) => String(tag)).filter(Boolean)
       : [],

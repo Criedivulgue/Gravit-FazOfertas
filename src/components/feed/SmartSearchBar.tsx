@@ -20,29 +20,13 @@ import {
 import { CityAutocomplete } from '@/components/CityAutocomplete';
 import { useAuth } from '@/context/AuthContext';
 import type { GeographicCity } from '@/lib/city-resolution';
+import { SEARCH_CHIPS } from '@/lib/offers/categories';
 import {
   AI_CREDITS_PACK_AMOUNT,
   AI_CREDITS_PACK_PRICE_BRL,
 } from '@/lib/offers/constants';
 import type { SerializedAiQuota } from '@/lib/offers/serialize';
 import type { ExternalOffer, SerializedOffer } from '@/types';
-
-const QUICK_CHIPS = [
-  { label: '🔥 Em Alta', query: 'oferta do dia' },
-  { label: '📱 Eletrônicos', query: 'eletronicos celular' },
-  { label: '🏠 Casa & Cozinha', query: 'casa cozinha' },
-  { label: '👗 Moda', query: 'moda tenis roupas' },
-  { label: '⚡ Ofertas Relâmpago', query: 'promocao relampago' },
-  { label: '🍔 Alimentação', query: 'alimentacao comida lanche' },
-  { label: '🛒 Mercado', query: 'mercado bebidas cafe' },
-  { label: '💄 Beleza & Saúde', query: 'beleza perfume saude' },
-  { label: '🔧 Ferramentas', query: 'ferramentas furadeira lavadora' },
-  { label: '🐾 Pets', query: 'pets racao cachorro gato' },
-  { label: '🎮 Games & Tech', query: 'gamer notebook fone' },
-  { label: '🏋️ Esportes', query: 'esporte academia bike' },
-  { label: '🚗 Automotivo', query: 'automotivo carro moto' },
-  { label: '🎉 Lazer & Presentes', query: 'presente brinquedo lazer' },
-] as const;
 
 interface SmartSearchBarProps {
   initialCitySlug?: string;
@@ -66,6 +50,7 @@ export function SmartOfferSearchBar({
 }: SmartSearchBarProps) {
   const { user, getIdToken } = useAuth();
   const [query, setQuery] = useState('');
+  const [selectedChipId, setSelectedChipId] = useState<string | null>(null);
   const [citySlug, setCitySlug] = useState(initialCitySlug);
   const [showCityField, setShowCityField] = useState(Boolean(initialCitySlug));
   const [useAiMode, setUseAiMode] = useState(false);
@@ -121,9 +106,10 @@ export function SmartOfferSearchBar({
   async function executeSearch(
     nextQuery: string,
     nextCitySlug: string,
-    withAi = useAiMode
+    withAi = useAiMode,
+    nextChipId: string | null = selectedChipId
   ) {
-    if (!nextQuery.trim() && !nextCitySlug) {
+    if (!nextQuery.trim() && !nextCitySlug && !nextChipId) {
       if (withAi && !user) {
         setAiNotice('login_required');
         return;
@@ -148,6 +134,7 @@ export function SmartOfferSearchBar({
       const data = await searchHybridOffers({
         query: nextQuery.trim(),
         citySlug: nextCitySlug,
+        categoryId: nextChipId ?? undefined,
         useAi: effectiveWithAi,
         idToken,
       });
@@ -165,7 +152,7 @@ export function SmartOfferSearchBar({
         externalOffers: data.externalOffers,
         assistantTip: data.assistantTip ?? null,
         usedAi: data.usedAi,
-        isFiltered: Boolean(nextQuery.trim() || nextCitySlug),
+        isFiltered: Boolean(nextQuery.trim() || nextCitySlug || nextChipId),
         activeCitySlug: nextCitySlug,
       });
     } catch {
@@ -178,21 +165,24 @@ export function SmartOfferSearchBar({
   function handleCitySelect(city: GeographicCity | null) {
     const nextSlug = city?.canonicalSlug ?? '';
     setCitySlug(nextSlug);
-    void executeSearch(query, nextSlug, false);
+    void executeSearch(query, nextSlug, false, selectedChipId);
   }
 
   function handleClearAll() {
     setQuery('');
+    setSelectedChipId(null);
     setCitySlug(initialCitySlug);
     setAiNotice(null);
     setError(null);
     onReset();
   }
 
-  function handleChipClick(chipQuery: string) {
-    setQuery(chipQuery);
+  function handleChipClick(chipId: string) {
+    const nextChipId = selectedChipId === chipId ? null : chipId;
+    setSelectedChipId(nextChipId);
+    setQuery('');
     setAiNotice(null);
-    void executeSearch(chipQuery, citySlug, false);
+    void executeSearch('', citySlug, false, nextChipId);
   }
 
   return (
@@ -215,7 +205,12 @@ export function SmartOfferSearchBar({
                 <input
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    if (selectedChipId) {
+                      setSelectedChipId(null);
+                    }
+                  }}
                   placeholder="O que você procura? (ex: celular, presente até 100 reais...)"
                   className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] py-2.5 pl-9 pr-24 text-sm text-zinc-900 outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100"
                 />
@@ -347,13 +342,13 @@ export function SmartOfferSearchBar({
             }}
             className="flex flex-1 gap-1.5 overflow-x-auto pb-1 no-scrollbar scroll-smooth"
           >
-            {QUICK_CHIPS.map((chip) => {
-              const isActive = query.trim().toLowerCase() === chip.query;
+            {SEARCH_CHIPS.map((chip) => {
+              const isActive = selectedChipId === chip.id;
               return (
                 <button
-                  key={chip.query}
+                  key={chip.id}
                   type="button"
-                  onClick={() => handleChipClick(chip.query)}
+                  onClick={() => handleChipClick(chip.id)}
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${isActive
                       ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40'
                       : 'border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 hover:border-[#E1306C]/50 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'

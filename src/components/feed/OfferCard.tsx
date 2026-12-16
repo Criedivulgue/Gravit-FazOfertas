@@ -2,13 +2,22 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Clock, MapPin, MessageCircle, Share2, Check } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Clock,
+  MapPin,
+  MessageCircle,
+  Share2,
+  Truck,
+} from 'lucide-react';
 import { getOfferDaysRemaining } from '@/lib/offers/serialize';
 import { formatBRL } from '@/lib/utils';
 import type { SerializedOffer } from '@/types';
 
 export function OfferCard({ offer }: { offer: SerializedOffer }) {
   const [copied, setCopied] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const daysLeft = getOfferDaysRemaining(offer.expiresAtMs);
   const cityHref = `/cidade/${offer.citySlug}`;
 
@@ -144,6 +153,31 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
               {offer.description}
             </p>
           </div>
+
+          {offer.deliveryTerms ? (
+            <div className="rounded-xl border border-[#DBDBDB]/80 bg-[#FAFAFA] px-3 py-2 dark:border-[#262626] dark:bg-zinc-900/80">
+              <button
+                type="button"
+                onClick={() => setTermsOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 text-left text-[11px] font-semibold text-zinc-700 dark:text-zinc-200"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck className="h-3.5 w-3.5 text-[#E1306C]" />
+                  Condições de entrega e devolução
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform ${
+                    termsOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {termsOpen ? (
+                <p className="mt-1.5 whitespace-pre-line border-t border-[#DBDBDB]/60 pt-1.5 text-xs leading-relaxed text-zinc-600 dark:border-[#262626] dark:text-zinc-300">
+                  {offer.deliveryTerms}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <a

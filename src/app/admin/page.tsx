@@ -32,6 +32,7 @@ import {
   type AdminUserRow,
 } from '@/app/actions/admin';
 import { useAuth } from '@/context/AuthContext';
+import { OFFER_CATEGORIES } from '@/lib/offers/constants';
 import { formatBRL } from '@/lib/utils';
 import type {
   AdminMessageType,
@@ -117,6 +118,7 @@ export default function SuperAdminPage() {
   const [mlPrice, setMlPrice] = useState('');
   const [mlOriginalPrice, setMlOriginalPrice] = useState('');
   const [mlInstallments, setMlInstallments] = useState('');
+  const [mlCategory, setMlCategory] = useState<string>(OFFER_CATEGORIES[2]);
   const [mlFreeShipping, setMlFreeShipping] = useState(true);
   const [savingMl, setSavingMl] = useState(false);
   const [deletingMlId, setDeletingMlId] = useState<string | null>(null);
@@ -238,6 +240,7 @@ export default function SuperAdminPage() {
         price: parsedPrice,
         originalPrice:
           parsedOriginal && parsedOriginal > 0 ? parsedOriginal : undefined,
+        category: mlCategory,
         installmentsText: mlInstallments || undefined,
         freeShipping: mlFreeShipping,
       });
@@ -852,7 +855,24 @@ export default function SuperAdminPage() {
                   </label>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      Categoria
+                    </span>
+                    <select
+                      value={mlCategory}
+                      onChange={(e) => setMlCategory(e.target.value)}
+                      className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                    >
+                      {OFFER_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
                   <label className="block">
                     <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                       Parcelamento (opcional)
@@ -918,9 +938,16 @@ export default function SuperAdminPage() {
                         <p className="truncate text-xs font-bold text-zinc-900 dark:text-zinc-50">
                           {item.title}
                         </p>
-                        <p className="text-xs font-bold text-[#E1306C]">
-                          {formatBRL(item.price)}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-bold text-[#E1306C]">
+                            {formatBRL(item.price)}
+                          </span>
+                          {item.category ? (
+                            <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                              {item.category}
+                            </span>
+                          ) : null}
+                        </div>
                         <a
                           href={item.permalink}
                           target="_blank"

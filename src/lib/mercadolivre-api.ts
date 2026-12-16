@@ -1,5 +1,10 @@
 import { adminDb } from '@/lib/firebase/admin-sdk';
 import { ensureProxyDispatcher } from '@/lib/network/proxy';
+import {
+  findOfferCategoryDefinition,
+  normalizeOfferCategoryLabel,
+  type OfferCategoryDefinition,
+} from '@/lib/offers/categories';
 import type { ExternalOffer } from '@/types';
 
 const ML_CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutos
@@ -216,7 +221,8 @@ function normalizeMlResult(item: RawMlSearchResult): ExternalOffer | null {
 
 async function getFallbackCuratedOffers(
   limit: number,
-  query = ''
+  query = '',
+  categoryDef?: OfferCategoryDefinition
 ): Promise<ExternalOffer[]> {
   try {
     const snap = await adminDb
@@ -232,6 +238,7 @@ async function getFallbackCuratedOffers(
       .split(/[^a-z0-9]+/)
       .filter((t) => t.length > 2);
 
+    const hasExplicitFilter = Boolean(categoryDef || queryTokens.length > 0);
     const scored: Array<{ item: ExternalOffer; score: number; createdAtMs: number }> = [];
     for (const docSnap of snap.docs) {
       const data = docSnap.data() as Record<string, unknown>;
@@ -247,9 +254,41 @@ async function getFallbackCuratedOffers(
 
       const title = String(data.title ?? 'Oferta Mercado Livre');
       const normTitle = normalizeCacheKey(title);
+      const rawCategory =
+        typeof data.category === 'string' && data.category.trim()
+          ? data.category.trim()
+          : undefined;
+      const itemCategoryDef = rawCategory
+        ? findOfferCategoryDefinition(rawCategory)
+        : undefined;
+      const itemCategoryLabel = rawCategory
+        ? normalizeOfferCategoryLabel(rawCategory)
+        : undefined;
+
       let score = 0;
+      if (categoryDef) {
+        if (itemCategoryDef?.id === categoryDef.id) {
+          score += 50;
+        }
+        for (const kw of categoryDef.keywords) {
+          if (normTitle.includes(kw)) {
+            score += 10;
+          }
+        }
+      }
+
       for (const token of queryTokens) {
         if (normTitle.includes(token)) score += 10;
+        if (
+          itemCategoryLabel &&
+          normalizeCacheKey(itemCategoryLabel).includes(token)
+        ) {
+          score += 10;
+        }
+      }
+
+      if (hasExplicitFilter && score === 0) {
+        continue;
       }
 
       const createdAtMs =
@@ -265,6 +304,7 @@ async function getFallbackCuratedOffers(
           id: `ml-${docSnap.id}`,
           source: 'mercadolivre',
           title,
+          ...(itemCategoryLabel ? { category: itemCategoryLabel } : {}),
           price,
           originalPrice,
           discountPercentage:
@@ -292,19 +332,27 @@ async function getFallbackCuratedOffers(
 
 export async function fetchMercadoLivreOffers(params?: {
   query?: string;
+  categoryId?: string;
   limit?: number;
 }): Promise<ExternalOffer[]> {
   const limit = Math.min(24, Math.max(1, params?.limit ?? 12));
   const rawQuery = (params?.query ?? '').trim();
+  const categoryDef = findOfferCategoryDefinition(params?.categoryId);
 
-  // Quando não houver termo de busca, rotaciona queries padrão por janela de 20 min
+  if (categoryDef && !categoryDef.supportsMlCatalog && !rawQuery) {
+    return [];
+  }
+
+  // Quando não houver termo de busca, usa a query da categoria ou rotaciona queries padrão
   const windowSlot = Math.floor(Date.now() / ML_CACHE_TTL_MS);
   const effectiveQuery =
     rawQuery ||
+    categoryDef?.mlQuery ||
     DEFAULT_HOME_QUERIES[windowSlot % DEFAULT_HOME_QUERIES.length] ||
     'oferta do dia';
 
-  const cacheKey = `${normalizeCacheKey(effectiveQuery)}::${limit}`;
+  const mlCategoryId = categoryDef?.mlCategoryId;
+  const cacheKey = `${normalizeCacheKey(effectiveQuery)}::${mlCategoryId ?? categoryDef?.id ?? ''}::${limit}`;
   const cached = mlSearchCache.get(cacheKey);
   if (cached && Date.now() < cached.expiresAt) {
     return cached.items;
@@ -321,9 +369,20 @@ export async function fetchMercadoLivreOffers(params?: {
     const token = await getMercadoLivreBearerToken();
 
     try {
-      const searchUrl = `https://api.mercadolibre.com/sites/MLB/search?q=${encodeURIComponent(
-        effectiveQuery
-      )}&limit=${limit}&sort=relevance`;
+      const searchParams = new URLSearchParams({
+        limit: String(limit),
+        sort: 'relevance',
+      });
+      if (mlCategoryId) {
+        searchParams.set('category', mlCategoryId);
+        if (rawQuery) {
+          searchParams.set('q', rawQuery);
+        }
+      } else {
+        searchParams.set('q', effectiveQuery);
+      }
+
+      const searchUrl = `https://api.mercadolibre.com/sites/MLB/search?${searchParams.toString()}`;
 
       const headers: Record<string, string> = {
         Accept: 'application/json',
@@ -346,12 +405,18 @@ export async function fetchMercadoLivreOffers(params?: {
         if (rechecked?.items.length) {
           return rechecked.items;
         }
-        return getFallbackCuratedOffers(limit, rawQuery);
+        return getFallbackCuratedOffers(limit, rawQuery, categoryDef);
       }
 
       const data = (await res.json()) as { results?: RawMlSearchResult[] };
       const normalized = (data.results ?? [])
-        .map(normalizeMlResult)
+        .map((item) => {
+          const mapped = normalizeMlResult(item);
+          if (!mapped) return null;
+          return categoryDef
+            ? { ...mapped, category: categoryDef.label }
+            : mapped;
+        })
         .filter((item): item is ExternalOffer => item !== null)
         .slice(0, limit);
 
@@ -366,13 +431,13 @@ export async function fetchMercadoLivreOffers(params?: {
       if (rechecked?.items.length) {
         return rechecked.items;
       }
-      return getFallbackCuratedOffers(limit, rawQuery);
+      return getFallbackCuratedOffers(limit, rawQuery, categoryDef);
     } catch (error) {
       console.warn('[mercadolivre-api] Falha de rede ao consultar ML:', error);
       if (rechecked?.items.length) {
         return rechecked.items;
       }
-      return getFallbackCuratedOffers(limit, rawQuery);
+      return getFallbackCuratedOffers(limit, rawQuery, categoryDef);
     }
   });
 }

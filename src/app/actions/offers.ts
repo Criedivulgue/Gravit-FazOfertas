@@ -6,8 +6,14 @@ import { z } from 'zod';
 import { adminAuth, adminDb } from '@/lib/firebase/admin-sdk';
 import { evaluateAndSyncUserSubscription } from '@/lib/billing/subscription';
 import { resolveGeographicCity } from '@/lib/city-resolution';
-import { MAX_ACTIVE_OFFERS, OFFER_TTL_MS } from '@/lib/offers/constants';
+import {
+  MAX_ACTIVE_OFFERS,
+  MAX_DELIVERY_TERMS_LENGTH,
+  OFFER_TTL_MS,
+} from '@/lib/offers/constants';
+import { normalizeOfferCategoryLabel } from '@/lib/offers/categories';
 import { serializeOfferDoc } from '@/lib/offers/serialize';
+import { normalizeBrazilWhatsapp } from '@/lib/utils';
 import type { SerializedOffer } from '@/types';
 
 const OfferPayloadSchema = z.object({
@@ -21,6 +27,14 @@ const OfferPayloadSchema = z.object({
     .trim()
     .min(5, 'A descrição deve ter pelo menos 5 caracteres.')
     .max(300, 'A descrição deve ter no máximo 300 caracteres.'),
+  deliveryTerms: z
+    .string()
+    .trim()
+    .max(
+      MAX_DELIVERY_TERMS_LENGTH,
+      `Os termos de entrega/devolução devem ter no máximo ${MAX_DELIVERY_TERMS_LENGTH} caracteres.`
+    )
+    .optional(),
   price: z.coerce
     .number()
     .positive('Informe um preço promocional maior que zero.')
@@ -39,14 +53,6 @@ const OfferPayloadSchema = z.object({
 });
 
 export type OfferFormInput = z.infer<typeof OfferPayloadSchema>;
-
-function normalizeBrazilWhatsapp(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 10 || digits.length === 11) {
-    return `55${digits}`;
-  }
-  return digits;
-}
 
 function buildSearchTags(
   title: string,
@@ -159,6 +165,11 @@ export async function createOffer(
     const expiresAt = Timestamp.fromMillis(nowMs + OFFER_TTL_MS);
     const city = cityResolution.city;
     const ownerName = data.ownerName?.trim() || profile.displayName || 'Anunciante';
+    const normalizedCategory = normalizeOfferCategoryLabel(data.category);
+    const resolvedDeliveryTerms =
+      data.deliveryTerms !== undefined
+        ? data.deliveryTerms.trim()
+        : profile.deliveryTerms?.trim() || '';
 
     const docRef = adminDb.collection('offers').doc();
     const offerRecord = {
@@ -168,12 +179,13 @@ export async function createOffer(
       ownerWhatsapp: whatsappDigits,
       title: data.title,
       description: data.description,
+      ...(resolvedDeliveryTerms ? { deliveryTerms: resolvedDeliveryTerms } : {}),
       price: Number(data.price.toFixed(2)),
       ...(data.originalPrice && data.originalPrice > data.price
         ? { originalPrice: Number(data.originalPrice.toFixed(2)) }
         : {}),
-      category: data.category,
-      tags: buildSearchTags(data.title, data.category, city.city, data.tags),
+      category: normalizedCategory,
+      tags: buildSearchTags(data.title, normalizedCategory, city.city, data.tags),
       imageUrl: data.imageUrl,
       city: city.city,
       state: city.uf,
@@ -269,18 +281,23 @@ export async function updateOffer(
     }
 
     const city = cityResolution.city;
+    const normalizedCategory = normalizeOfferCategoryLabel(data.category);
+    const normalizedDeliveryTerms = data.deliveryTerms?.trim() || null;
+
     await offerRef.update({
       title: data.title,
       description: data.description,
+      deliveryTerms: normalizedDeliveryTerms,
       price: Number(data.price.toFixed(2)),
       originalPrice:
         data.originalPrice && data.originalPrice > data.price
           ? Number(data.originalPrice.toFixed(2))
           : null,
-      category: data.category,
-      tags: buildSearchTags(data.title, data.category, city.city, data.tags),
+      category: normalizedCategory,
+      tags: buildSearchTags(data.title, normalizedCategory, city.city, data.tags),
       imageUrl: data.imageUrl,
       ownerWhatsapp: whatsappDigits,
+      ...(data.ownerName?.trim() ? { ownerName: data.ownerName.trim() } : {}),
       city: city.city,
       state: city.uf,
       citySlug: city.canonicalSlug,

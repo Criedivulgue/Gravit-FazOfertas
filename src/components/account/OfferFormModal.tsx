@@ -7,7 +7,11 @@ import { CityAutocomplete } from '@/components/CityAutocomplete';
 import { createOffer, updateOffer } from '@/app/actions/offers';
 import { storage } from '@/lib/firebase/client';
 import { optimizeImage } from '@/lib/image-optimize';
-import { OFFER_CATEGORIES } from '@/lib/offers/constants';
+import {
+  MAX_DELIVERY_TERMS_LENGTH,
+  OFFER_CATEGORIES,
+} from '@/lib/offers/constants';
+import { normalizeOfferCategoryLabel } from '@/lib/offers/categories';
 import type { SerializedOffer } from '@/types';
 
 interface OfferFormModalProps {
@@ -18,6 +22,7 @@ interface OfferFormModalProps {
   defaultCitySlug?: string;
   defaultWhatsapp?: string;
   defaultOwnerName?: string;
+  defaultDeliveryTerms?: string;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
@@ -30,11 +35,13 @@ export function OfferFormModal({
   defaultCitySlug = '',
   defaultWhatsapp = '',
   defaultOwnerName = '',
+  defaultDeliveryTerms = '',
   onClose,
   onSaved,
 }: OfferFormModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [deliveryTerms, setDeliveryTerms] = useState(defaultDeliveryTerms);
   const [price, setPrice] = useState('');
   const [originalPrice, setOriginalPrice] = useState('');
   const [category, setCategory] = useState<string>(OFFER_CATEGORIES[0]);
@@ -53,11 +60,12 @@ export function OfferFormModal({
     if (initialOffer) {
       setTitle(initialOffer.title);
       setDescription(initialOffer.description);
+      setDeliveryTerms(initialOffer.deliveryTerms ?? '');
       setPrice(String(initialOffer.price));
       setOriginalPrice(
         initialOffer.originalPrice ? String(initialOffer.originalPrice) : ''
       );
-      setCategory(initialOffer.category || OFFER_CATEGORIES[0]);
+      setCategory(normalizeOfferCategoryLabel(initialOffer.category));
       setTagsText(initialOffer.tags.join(', '));
       setCitySlug(initialOffer.citySlug);
       setWhatsapp(initialOffer.ownerWhatsapp);
@@ -66,6 +74,7 @@ export function OfferFormModal({
     } else {
       setTitle('');
       setDescription('');
+      setDeliveryTerms(defaultDeliveryTerms);
       setPrice('');
       setOriginalPrice('');
       setCategory(OFFER_CATEGORIES[0]);
@@ -75,7 +84,14 @@ export function OfferFormModal({
       setOwnerName(defaultOwnerName);
       setImageUrl('');
     }
-  }, [open, initialOffer, defaultCitySlug, defaultWhatsapp, defaultOwnerName]);
+  }, [
+    open,
+    initialOffer,
+    defaultCitySlug,
+    defaultWhatsapp,
+    defaultOwnerName,
+    defaultDeliveryTerms,
+  ]);
 
   if (!open) return null;
 
@@ -143,6 +159,7 @@ export function OfferFormModal({
       const payload = {
         title,
         description,
+        deliveryTerms,
         price: parsedPrice,
         originalPrice:
           parsedOriginal && parsedOriginal > 0 ? parsedOriginal : undefined,
@@ -265,9 +282,33 @@ export function OfferFormModal({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Condições, horário, retirada ou entrega..."
+              placeholder="Detalhes do produto ou serviço..."
               className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-sm outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
             />
+          </label>
+
+          <label className="block">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <span className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                Termos de Entrega e Devolução (opcional)
+              </span>
+              <span className="text-[10px] text-zinc-400">
+                {deliveryTerms.length}/{MAX_DELIVERY_TERMS_LENGTH}
+              </span>
+            </div>
+            <textarea
+              maxLength={MAX_DELIVERY_TERMS_LENGTH}
+              rows={2}
+              value={deliveryTerms}
+              onChange={(e) => setDeliveryTerms(e.target.value)}
+              placeholder="Ex: Retirada grátis no local ou entrega na cidade. Troca em até 7 dias."
+              className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+            />
+            {!initialOffer && defaultDeliveryTerms ? (
+              <span className="mt-1 block text-[10px] text-zinc-400">
+                Pré-preenchido com o padrão do seu perfil — edite se este item tiver regra própria.
+              </span>
+            ) : null}
           </label>
 
           <div className="grid grid-cols-2 gap-3">
