@@ -4,6 +4,8 @@ import { computeAiQuotaState } from '@/lib/billing/ai-credits';
 import {
   BILLING_PERIOD_MS,
   GRACE_PERIOD_MS,
+  isValidDeliveryMode,
+  isValidReturnPolicy,
   SUBSCRIPTION_PRICE_BRL,
 } from '@/lib/offers/constants';
 import {
@@ -227,10 +229,12 @@ export async function evaluateAndSyncUserSubscription(params: {
     city: typeof data.city === 'string' ? data.city : undefined,
     state: typeof data.state === 'string' ? data.state : undefined,
     citySlug: typeof data.citySlug === 'string' ? data.citySlug : undefined,
-    deliveryTerms:
-      typeof data.deliveryTerms === 'string' && data.deliveryTerms.trim()
-        ? data.deliveryTerms.trim()
-        : undefined,
+    deliveryMode: isValidDeliveryMode(data.deliveryMode)
+      ? data.deliveryMode
+      : undefined,
+    returnPolicy: isValidReturnPolicy(data.returnPolicy)
+      ? data.returnPolicy
+      : undefined,
     subscription: evaluated,
     aiQuota: computeAiQuotaState(data, nowMs),
   };

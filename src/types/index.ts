@@ -1,4 +1,5 @@
 import type { Timestamp } from 'firebase/firestore';
+import type { DeliveryMode, ReturnPolicy } from '@/lib/offers/constants';
 
 export type SubscriptionStatus =
   | 'active'
@@ -24,7 +25,8 @@ export interface UserProfile {
   city?: string;
   state?: string; // UF (ex: 'PE', 'SP')
   citySlug?: string; // ex: 'recife'
-  deliveryTerms?: string; // Termos padrão de entrega, retirada e devolução do anunciante
+  deliveryMode?: DeliveryMode;
+  returnPolicy?: ReturnPolicy;
   subscription: UserSubscription;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -40,7 +42,8 @@ export interface Offer {
   ownerWhatsapp: string;
   title: string; // máx 80 chars
   description: string; // máx 300 chars
-  deliveryTerms?: string; // máx 400 chars (herda do perfil ou ajusta por produto)
+  deliveryMode?: DeliveryMode;
+  returnPolicy?: ReturnPolicy;
   price: number; // em BRL
   originalPrice?: number; // para exibir "De R$ X por R$ Y"
   category: string;

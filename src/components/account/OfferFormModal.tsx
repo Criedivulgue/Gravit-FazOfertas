@@ -8,8 +8,11 @@ import { createOffer, updateOffer } from '@/app/actions/offers';
 import { storage } from '@/lib/firebase/client';
 import { optimizeImage } from '@/lib/image-optimize';
 import {
-  MAX_DELIVERY_TERMS_LENGTH,
+  DELIVERY_MODES,
   OFFER_CATEGORIES,
+  RETURN_POLICIES,
+  type DeliveryMode,
+  type ReturnPolicy,
 } from '@/lib/offers/constants';
 import { normalizeOfferCategoryLabel } from '@/lib/offers/categories';
 import { formatBRL, getDiscountPercentage } from '@/lib/utils';
@@ -23,7 +26,8 @@ interface OfferFormModalProps {
   defaultCitySlug?: string;
   defaultWhatsapp?: string;
   defaultOwnerName?: string;
-  defaultDeliveryTerms?: string;
+  defaultDeliveryMode?: DeliveryMode;
+  defaultReturnPolicy?: ReturnPolicy;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
@@ -36,13 +40,17 @@ export function OfferFormModal({
   defaultCitySlug = '',
   defaultWhatsapp = '',
   defaultOwnerName = '',
-  defaultDeliveryTerms = '',
+  defaultDeliveryMode = 'a_combinar',
+  defaultReturnPolicy = 'a_combinar',
   onClose,
   onSaved,
 }: OfferFormModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [deliveryTerms, setDeliveryTerms] = useState(defaultDeliveryTerms);
+  const [deliveryMode, setDeliveryMode] =
+    useState<DeliveryMode>(defaultDeliveryMode);
+  const [returnPolicy, setReturnPolicy] =
+    useState<ReturnPolicy>(defaultReturnPolicy);
   const [price, setPrice] = useState('');
   const [originalPrice, setOriginalPrice] = useState('');
   const [category, setCategory] = useState<string>(OFFER_CATEGORIES[0]);
@@ -61,7 +69,8 @@ export function OfferFormModal({
     if (initialOffer) {
       setTitle(initialOffer.title);
       setDescription(initialOffer.description);
-      setDeliveryTerms(initialOffer.deliveryTerms ?? '');
+      setDeliveryMode(initialOffer.deliveryMode ?? 'a_combinar');
+      setReturnPolicy(initialOffer.returnPolicy ?? 'a_combinar');
       setPrice(String(initialOffer.price));
       setOriginalPrice(
         initialOffer.originalPrice ? String(initialOffer.originalPrice) : ''
@@ -75,7 +84,8 @@ export function OfferFormModal({
     } else {
       setTitle('');
       setDescription('');
-      setDeliveryTerms(defaultDeliveryTerms);
+      setDeliveryMode(defaultDeliveryMode);
+      setReturnPolicy(defaultReturnPolicy);
       setPrice('');
       setOriginalPrice('');
       setCategory(OFFER_CATEGORIES[0]);
@@ -91,7 +101,8 @@ export function OfferFormModal({
     defaultCitySlug,
     defaultWhatsapp,
     defaultOwnerName,
-    defaultDeliveryTerms,
+    defaultDeliveryMode,
+    defaultReturnPolicy,
   ]);
 
   if (!open) return null;
@@ -160,7 +171,8 @@ export function OfferFormModal({
       const payload = {
         title,
         description,
-        deliveryTerms,
+        deliveryMode,
+        returnPolicy,
         price: parsedPrice,
         originalPrice:
           parsedOriginal && parsedOriginal > 0 ? parsedOriginal : undefined,
@@ -288,29 +300,45 @@ export function OfferFormModal({
             />
           </label>
 
-          <label className="block">
-            <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Termos de Entrega e Devolução (opcional)
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                Entrega
               </span>
-              <span className="text-[10px] text-zinc-400">
-                {deliveryTerms.length}/{MAX_DELIVERY_TERMS_LENGTH}
+              <select
+                value={deliveryMode}
+                onChange={(e) =>
+                  setDeliveryMode(e.target.value as DeliveryMode)
+                }
+                className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-sm outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+              >
+                {DELIVERY_MODES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                Troca / Devolução
               </span>
-            </div>
-            <textarea
-              maxLength={MAX_DELIVERY_TERMS_LENGTH}
-              rows={2}
-              value={deliveryTerms}
-              onChange={(e) => setDeliveryTerms(e.target.value)}
-              placeholder="Ex: Retirada grátis no local ou entrega na cidade. Troca em até 7 dias."
-              className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-xs outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
-            />
-            {!initialOffer && defaultDeliveryTerms ? (
-              <span className="mt-1 block text-[10px] text-zinc-400">
-                Pré-preenchido com o padrão do seu perfil — edite se este item tiver regra própria.
-              </span>
-            ) : null}
-          </label>
+              <select
+                value={returnPolicy}
+                onChange={(e) =>
+                  setReturnPolicy(e.target.value as ReturnPolicy)
+                }
+                className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-sm outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+              >
+                {RETURN_POLICIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <div className="space-y-1.5">
             <div className="grid grid-cols-2 gap-3">

@@ -1,5 +1,11 @@
 import type { Timestamp } from 'firebase-admin/firestore';
 import { findOfferCategoryDefinition } from '@/lib/offers/categories';
+import {
+  isValidDeliveryMode,
+  isValidReturnPolicy,
+  type DeliveryMode,
+  type ReturnPolicy,
+} from '@/lib/offers/constants';
 import type {
   AdminMessageTargetType,
   AdminMessageType,
@@ -39,7 +45,8 @@ export interface SerializedUserProfile {
   city?: string;
   state?: string;
   citySlug?: string;
-  deliveryTerms?: string;
+  deliveryMode?: DeliveryMode;
+  returnPolicy?: ReturnPolicy;
   isSuperAdmin?: boolean;
   subscription: SerializedSubscription;
   aiQuota: SerializedAiQuota;
@@ -81,10 +88,12 @@ export function serializeOfferDoc(
   const rawCategory = String(data.category ?? '').trim();
   const normalizedCategory =
     findOfferCategoryDefinition(rawCategory)?.label ?? (rawCategory || 'Outros');
-  const deliveryTerms =
-    typeof data.deliveryTerms === 'string' && data.deliveryTerms.trim()
-      ? data.deliveryTerms.trim()
-      : undefined;
+  const deliveryMode = isValidDeliveryMode(data.deliveryMode)
+    ? data.deliveryMode
+    : undefined;
+  const returnPolicy = isValidReturnPolicy(data.returnPolicy)
+    ? data.returnPolicy
+    : undefined;
 
   return {
     id,
@@ -97,7 +106,8 @@ export function serializeOfferDoc(
     ownerWhatsapp: String(data.ownerWhatsapp ?? ''),
     title: String(data.title ?? ''),
     description: String(data.description ?? ''),
-    ...(deliveryTerms ? { deliveryTerms } : {}),
+    ...(deliveryMode ? { deliveryMode } : {}),
+    ...(returnPolicy ? { returnPolicy } : {}),
     price: Number(data.price ?? 0),
     originalPrice:
       typeof data.originalPrice === 'number' && data.originalPrice > 0

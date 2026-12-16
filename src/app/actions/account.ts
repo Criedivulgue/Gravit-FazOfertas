@@ -6,7 +6,6 @@ import { isSuperAdminDecodedToken } from '@/lib/auth/super-admin';
 import { adminAuth, adminDb } from '@/lib/firebase/admin-sdk';
 import { evaluateAndSyncUserSubscription } from '@/lib/billing/subscription';
 import { resolveGeographicCity } from '@/lib/city-resolution';
-import { MAX_DELIVERY_TERMS_LENGTH } from '@/lib/offers/constants';
 import {
   serializeAdminMessageDoc,
   type SerializedUserProfile,
@@ -19,15 +18,12 @@ const UpdateProfileSchema = z.object({
   displayName: z.string().trim().min(2, 'Nome muito curto.').max(60),
   whatsapp: z.string().trim().max(20).optional().default(''),
   citySlug: z.string().trim().optional().default(''),
-  deliveryTerms: z
-    .string()
-    .trim()
-    .max(
-      MAX_DELIVERY_TERMS_LENGTH,
-      `Os termos devem ter no máximo ${MAX_DELIVERY_TERMS_LENGTH} caracteres.`
-    )
-    .optional()
-    .default(''),
+  deliveryMode: z
+    .enum(['frete_gratis', 'pegar_na_loja', 'a_combinar'])
+    .default('a_combinar'),
+  returnPolicy: z
+    .enum(['sete_dias', 'na_loja', 'a_combinar', 'nao_aplica'])
+    .default('a_combinar'),
 });
 
 export interface AccountStateResult {
@@ -190,7 +186,8 @@ export async function updateUserProfile(
           displayName: parsed.data.displayName,
           ...(whatsappDigits ? { whatsapp: whatsappDigits } : {}),
           ...cityUpdate,
-          deliveryTerms: parsed.data.deliveryTerms,
+          deliveryMode: parsed.data.deliveryMode,
+          returnPolicy: parsed.data.returnPolicy,
           updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }

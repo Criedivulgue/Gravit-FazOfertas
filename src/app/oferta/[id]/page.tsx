@@ -6,10 +6,16 @@ import {
   Clock,
   MapPin,
   MessageCircle,
+  ShieldCheck,
+  Store,
   Tag,
   Truck,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import {
+  getDeliveryModeLabel,
+  getReturnPolicyLabel,
+} from '@/lib/offers/constants';
 import { getActiveOfferById } from '@/lib/offers/queries';
 import { getOfferDaysRemaining } from '@/lib/offers/serialize';
 import {
@@ -85,6 +91,9 @@ export default async function OfferDetailPage({
 
   const daysLeft = getOfferDaysRemaining(offer.expiresAtMs);
   const discountPct = getDiscountPercentage(offer.price, offer.originalPrice);
+  const deliveryMode = offer.deliveryMode ?? 'a_combinar';
+  const deliveryLabel = getDeliveryModeLabel(deliveryMode);
+  const returnLabel = getReturnPolicyLabel(offer.returnPolicy);
   const canonicalUrl = buildOfferPublicUrl(offer.id);
   const cityHref = `/cidade/${offer.citySlug}`;
   const whatsappShareHref = buildOfferWhatsappShareHref(offer);
@@ -199,17 +208,29 @@ export default async function OfferDetailPage({
                 </p>
               </div>
 
-              {offer.deliveryTerms ? (
-                <div className="rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] p-3 dark:border-[#262626] dark:bg-zinc-900">
-                  <p className="flex items-center gap-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-100">
-                    <Truck className="h-3.5 w-3.5 text-[#E1306C]" />
-                    Condições de entrega e devolução
-                  </p>
-                  <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                    {offer.deliveryTerms}
-                  </p>
-                </div>
-              ) : null}
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                    deliveryMode === 'frete_gratis'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'border border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
+                  }`}
+                >
+                  {deliveryMode === 'frete_gratis' ? (
+                    <Truck className="h-3.5 w-3.5" />
+                  ) : deliveryMode === 'pegar_na_loja' ? (
+                    <Store className="h-3.5 w-3.5 text-[#E1306C]" />
+                  ) : (
+                    <MessageCircle className="h-3.5 w-3.5 text-[#E1306C]" />
+                  )}
+                  Entrega: {deliveryLabel}
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-1 text-xs font-medium text-zinc-700 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#E1306C]" />
+                  {returnLabel}
+                </span>
+              </div>
             </div>
 
             <div className="space-y-2 pt-2">

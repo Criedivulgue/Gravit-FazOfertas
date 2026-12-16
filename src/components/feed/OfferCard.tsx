@@ -4,13 +4,18 @@ import { useState } from 'react';
 import Link from 'next/link';
 import {
   Check,
-  ChevronDown,
   Clock,
   MapPin,
   MessageCircle,
   Share2,
+  ShieldCheck,
+  Store,
   Truck,
 } from 'lucide-react';
+import {
+  getDeliveryModeLabel,
+  getReturnPolicyLabel,
+} from '@/lib/offers/constants';
 import { getOfferDaysRemaining } from '@/lib/offers/serialize';
 import {
   buildOfferPublicUrl,
@@ -22,9 +27,11 @@ import type { SerializedOffer } from '@/types';
 
 export function OfferCard({ offer }: { offer: SerializedOffer }) {
   const [copied, setCopied] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
   const daysLeft = getOfferDaysRemaining(offer.expiresAtMs);
   const discountPct = getDiscountPercentage(offer.price, offer.originalPrice);
+  const deliveryMode = offer.deliveryMode ?? 'a_combinar';
+  const deliveryLabel = getDeliveryModeLabel(deliveryMode);
+  const returnLabel = getReturnPolicyLabel(offer.returnPolicy);
   const cityHref = `/cidade/${offer.citySlug}`;
   const origin =
     typeof window !== 'undefined' ? window.location.origin : undefined;
@@ -181,30 +188,31 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
             </p>
           </div>
 
-          {offer.deliveryTerms ? (
-            <div className="rounded-xl border border-[#DBDBDB]/80 bg-[#FAFAFA] px-3 py-2 dark:border-[#262626] dark:bg-zinc-900/80">
-              <button
-                type="button"
-                onClick={() => setTermsOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between gap-2 text-left text-[11px] font-semibold text-zinc-700 dark:text-zinc-200"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Truck className="h-3.5 w-3.5 text-[#E1306C]" />
-                  Condições de entrega e devolução
-                </span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform ${
-                    termsOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              {termsOpen ? (
-                <p className="mt-1.5 whitespace-pre-line border-t border-[#DBDBDB]/60 pt-1.5 text-xs leading-relaxed text-zinc-600 dark:border-[#262626] dark:text-zinc-300">
-                  {offer.deliveryTerms}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                deliveryMode === 'frete_gratis'
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
+              }`}
+            >
+              {deliveryMode === 'frete_gratis' ? (
+                <Truck className="h-3 w-3" />
+              ) : deliveryMode === 'pegar_na_loja' ? (
+                <Store className="h-3 w-3 text-[#E1306C]" />
+              ) : (
+                <MessageCircle className="h-3 w-3 text-[#E1306C]" />
+              )}
+              {deliveryLabel}
+            </span>
+
+            {offer.returnPolicy ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#DBDBDB] bg-[#FAFAFA] px-2.5 py-1 text-[11px] font-medium text-zinc-600 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-300">
+                <ShieldCheck className="h-3 w-3 text-[#E1306C]" />
+                {returnLabel}
+              </span>
+            ) : null}
+          </div>
         </div>
 
         <a

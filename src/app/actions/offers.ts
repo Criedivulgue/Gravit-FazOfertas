@@ -8,7 +8,6 @@ import { evaluateAndSyncUserSubscription } from '@/lib/billing/subscription';
 import { resolveGeographicCity } from '@/lib/city-resolution';
 import {
   MAX_ACTIVE_OFFERS,
-  MAX_DELIVERY_TERMS_LENGTH,
   OFFER_TTL_MS,
 } from '@/lib/offers/constants';
 import { normalizeOfferCategoryLabel } from '@/lib/offers/categories';
@@ -27,13 +26,11 @@ const OfferPayloadSchema = z.object({
     .trim()
     .min(5, 'A descrição deve ter pelo menos 5 caracteres.')
     .max(300, 'A descrição deve ter no máximo 300 caracteres.'),
-  deliveryTerms: z
-    .string()
-    .trim()
-    .max(
-      MAX_DELIVERY_TERMS_LENGTH,
-      `Os termos de entrega/devolução devem ter no máximo ${MAX_DELIVERY_TERMS_LENGTH} caracteres.`
-    )
+  deliveryMode: z
+    .enum(['frete_gratis', 'pegar_na_loja', 'a_combinar'])
+    .optional(),
+  returnPolicy: z
+    .enum(['sete_dias', 'na_loja', 'a_combinar', 'nao_aplica'])
     .optional(),
   price: z.coerce
     .number()
@@ -182,10 +179,10 @@ export async function createOffer(
     const city = cityResolution.city;
     const ownerName = data.ownerName?.trim() || profile.displayName || 'Anunciante';
     const normalizedCategory = normalizeOfferCategoryLabel(data.category);
-    const resolvedDeliveryTerms =
-      data.deliveryTerms !== undefined
-        ? data.deliveryTerms.trim()
-        : profile.deliveryTerms?.trim() || '';
+    const resolvedDeliveryMode =
+      data.deliveryMode ?? profile.deliveryMode ?? 'a_combinar';
+    const resolvedReturnPolicy =
+      data.returnPolicy ?? profile.returnPolicy ?? 'a_combinar';
 
     const docRef = adminDb.collection('offers').doc();
     const offerRecord = {
@@ -195,7 +192,8 @@ export async function createOffer(
       ownerWhatsapp: whatsappDigits,
       title: data.title,
       description: data.description,
-      ...(resolvedDeliveryTerms ? { deliveryTerms: resolvedDeliveryTerms } : {}),
+      deliveryMode: resolvedDeliveryMode,
+      returnPolicy: resolvedReturnPolicy,
       price: Number(data.price.toFixed(2)),
       ...(data.originalPrice && data.originalPrice > data.price
         ? { originalPrice: Number(data.originalPrice.toFixed(2)) }
@@ -297,12 +295,12 @@ export async function updateOffer(
 
     const city = cityResolution.city;
     const normalizedCategory = normalizeOfferCategoryLabel(data.category);
-    const normalizedDeliveryTerms = data.deliveryTerms?.trim() || null;
 
     await offerRef.update({
       title: data.title,
       description: data.description,
-      deliveryTerms: normalizedDeliveryTerms,
+      deliveryMode: data.deliveryMode ?? 'a_combinar',
+      returnPolicy: data.returnPolicy ?? 'a_combinar',
       price: Number(data.price.toFixed(2)),
       originalPrice:
         data.originalPrice && data.originalPrice > data.price

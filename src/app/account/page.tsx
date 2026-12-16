@@ -28,7 +28,11 @@ import {
 } from '@/app/actions/account';
 import { deleteOffer, renewOffer } from '@/app/actions/offers';
 import { useAuth } from '@/context/AuthContext';
-import { MAX_ACTIVE_OFFERS } from '@/lib/offers/constants';
+import {
+  getDeliveryModeLabel,
+  getReturnPolicyLabel,
+  MAX_ACTIVE_OFFERS,
+} from '@/lib/offers/constants';
 import {
   getOfferDaysRemaining,
   type SerializedUserProfile,
@@ -436,6 +440,12 @@ function AccountContent() {
                     <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                       {offer.city}/{offer.state} • {offer.category}
                       {discountPct ? ` • ${discountPct}% OFF` : ''}
+                      {offer.deliveryMode
+                        ? ` • ${getDeliveryModeLabel(offer.deliveryMode)}`
+                        : ''}
+                      {offer.returnPolicy
+                        ? ` • ${getReturnPolicyLabel(offer.returnPolicy)}`
+                        : ''}
                     </p>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -552,7 +562,8 @@ function AccountContent() {
         defaultCitySlug={profile.citySlug}
         defaultWhatsapp={profile.whatsapp}
         defaultOwnerName={profile.displayName}
-        defaultDeliveryTerms={profile.deliveryTerms}
+        defaultDeliveryMode={profile.deliveryMode}
+        defaultReturnPolicy={profile.returnPolicy}
         onClose={() => setModalOpen(false)}
         onSaved={loadAccount}
       />
