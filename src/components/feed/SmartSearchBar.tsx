@@ -248,8 +248,8 @@ export function SmartOfferSearchBar({
               <label
                 title="Usar Busca Inteligente com IA (3 grátis/dia para usuários logados)"
                 className={`flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-xs font-bold transition ${useAiMode
-                    ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40 dark:text-pink-300'
-                    : 'border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 hover:border-[#E1306C]/60 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
+                  ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40 dark:text-pink-300'
+                  : 'border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 hover:border-[#E1306C]/60 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
                   }`}
               >
                 <input
@@ -302,7 +302,7 @@ export function SmartOfferSearchBar({
 
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-[#FFE600] px-2.5 py-0.5 text-[10px] font-bold text-zinc-900 shadow-xs">
-              Integração com MercadoLivre + Ofertas Locais
+              MercadoLivre + Ofertas Locais
             </span>
 
             {user && aiQuota ? (
@@ -354,11 +354,10 @@ export function SmartOfferSearchBar({
                   key={chip.query}
                   type="button"
                   onClick={() => handleChipClick(chip.query)}
-                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${
-                    isActive
+                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${isActive
                       ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40'
                       : 'border-[#DBDBDB] bg-[#FAFAFA] text-zinc-700 hover:border-[#E1306C]/50 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
-                  }`}
+                    }`}
                 >
                   {chip.label}
                 </button>
