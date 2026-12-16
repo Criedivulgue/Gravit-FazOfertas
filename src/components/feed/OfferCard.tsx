@@ -12,14 +12,24 @@ import {
   Truck,
 } from 'lucide-react';
 import { getOfferDaysRemaining } from '@/lib/offers/serialize';
-import { formatBRL } from '@/lib/utils';
+import {
+  buildOfferPublicUrl,
+  buildOfferWhatsappShareHref,
+  formatBRL,
+  getDiscountPercentage,
+} from '@/lib/utils';
 import type { SerializedOffer } from '@/types';
 
 export function OfferCard({ offer }: { offer: SerializedOffer }) {
   const [copied, setCopied] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const daysLeft = getOfferDaysRemaining(offer.expiresAtMs);
+  const discountPct = getDiscountPercentage(offer.price, offer.originalPrice);
   const cityHref = `/cidade/${offer.citySlug}`;
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : undefined;
+  const shareUrl = buildOfferPublicUrl(offer.id, origin);
+  const whatsappShareHref = buildOfferWhatsappShareHref(offer, origin);
 
   const whatsappText = encodeURIComponent(
     `Olá! Vi sua oferta "${offer.title}" por ${formatBRL(offer.price)} no FazOfertas (${offer.city}/${offer.state}) e quero garantir!`
@@ -27,10 +37,6 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
   const whatsappUrl = `https://wa.me/${offer.ownerWhatsapp}?text=${whatsappText}`;
 
   async function handleShare() {
-    const shareUrl =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}${cityHref}#${offer.id}`
-        : `${cityHref}#${offer.id}`;
     const shareData = {
       title: `${offer.title} — ${formatBRL(offer.price)}`,
       text: `Oferta em ${offer.city}/${offer.state}: ${offer.title}`,
@@ -89,10 +95,17 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
           </div>
         </div>
 
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
-          <Clock className="h-3 w-3 text-[#E1306C]" />
-          Expira em {daysLeft}d
-        </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {discountPct ? (
+            <span className="rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              {discountPct}% OFF
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
+            <Clock className="h-3 w-3 text-[#E1306C]" />
+            Expira em {daysLeft}d
+          </span>
+        </div>
       </div>
 
       {/* Mídia 1:1 / 4:5 */}
@@ -123,26 +136,40 @@ export function OfferCard({ offer }: { offer: SerializedOffer }) {
             ) : null}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              void handleShare();
-            }}
-            aria-label="Compartilhar oferta"
-            className="inline-flex items-center gap-1 rounded-full border border-[#DBDBDB] px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-900"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                Copiado
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3.5 w-3.5" />
-                Compartilhar
-              </>
-            )}
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <a
+              href={whatsappShareHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Compartilhar no WhatsApp"
+              aria-label="Compartilhar oferta no WhatsApp"
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              Enviar
+            </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                void handleShare();
+              }}
+              aria-label="Compartilhar oferta"
+              className="inline-flex items-center gap-1 rounded-full border border-[#DBDBDB] px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-900"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  Copiado
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3.5 w-3.5" />
+                  Link
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
           <div>

@@ -10,8 +10,10 @@ import {
   Edit3,
   Loader2,
   LogOut,
+  MessageCircle,
   Plus,
   RefreshCw,
+  Share2,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
@@ -31,7 +33,12 @@ import {
   getOfferDaysRemaining,
   type SerializedUserProfile,
 } from '@/lib/offers/serialize';
-import { formatBRL } from '@/lib/utils';
+import {
+  buildOfferPublicUrl,
+  buildOfferWhatsappShareHref,
+  formatBRL,
+  getDiscountPercentage,
+} from '@/lib/utils';
 import type { SerializedAdminMessage, SerializedOffer } from '@/types';
 
 function AccountContent() {
@@ -50,6 +57,7 @@ function AccountContent() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingOffer, setEditingOffer] = useState<SerializedOffer | null>(null);
   const [busyOfferId, setBusyOfferId] = useState<string | null>(null);
+  const [copiedOfferId, setCopiedOfferId] = useState<string | null>(null);
 
   const loadAccount = useCallback(async () => {
     const token = await getIdToken();
@@ -380,6 +388,21 @@ function AccountContent() {
             offers.map((offer) => {
               const daysLeft = getOfferDaysRemaining(offer.expiresAtMs);
               const isBusy = busyOfferId === offer.id;
+              const discountPct = getDiscountPercentage(
+                offer.price,
+                offer.originalPrice
+              );
+              const isPublicActive =
+                offer.status === 'active' && daysLeft > 0;
+              const shareOrigin =
+                typeof window !== 'undefined'
+                  ? window.location.origin
+                  : undefined;
+              const offerPublicUrl = buildOfferPublicUrl(offer.id, shareOrigin);
+              const whatsappShareHref = buildOfferWhatsappShareHref(
+                offer,
+                shareOrigin
+              );
 
               return (
                 <article
@@ -397,17 +420,26 @@ function AccountContent() {
                       <h3 className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-50">
                         {offer.title}
                       </h3>
-                      <span className="shrink-0 text-sm font-bold text-[#E1306C]">
-                        {formatBRL(offer.price)}
-                      </span>
+                      <div className="flex shrink-0 flex-col items-end">
+                        <span className="text-sm font-bold text-[#E1306C]">
+                          {formatBRL(offer.price)}
+                        </span>
+                        {offer.originalPrice &&
+                        offer.originalPrice > offer.price ? (
+                          <span className="text-[10px] text-zinc-400 line-through">
+                            De {formatBRL(offer.originalPrice)}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
 
                     <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                       {offer.city}/{offer.state} • {offer.category}
+                      {discountPct ? ` • ${discountPct}% OFF` : ''}
                     </p>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      {offer.status === 'active' && daysLeft > 0 ? (
+                      {isPublicActive ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
                           <Clock className="h-3 w-3" />
                           Ativa — expira em {daysLeft}d
@@ -424,6 +456,47 @@ function AccountContent() {
                     </div>
 
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {isPublicActive ? (
+                        <>
+                          <a
+                            href={whatsappShareHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Compartilhar oferta no WhatsApp"
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                          >
+                            <MessageCircle className="h-3 w-3" />
+                            WhatsApp
+                          </a>
+                          <button
+                            type="button"
+                            title="Copiar link da oferta"
+                            onClick={() => {
+                              void navigator.clipboard
+                                ?.writeText(offerPublicUrl)
+                                .then(() => {
+                                  setCopiedOfferId(offer.id);
+                                  setTimeout(() => setCopiedOfferId(null), 2000);
+                                })
+                                .catch(() => undefined);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#DBDBDB] bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-[#262626] dark:bg-zinc-950 dark:text-zinc-200"
+                          >
+                            {copiedOfferId === offer.id ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-600" />
+                                Copiado
+                              </>
+                            ) : (
+                              <>
+                                <Share2 className="h-3 w-3" />
+                                Link
+                              </>
+                            )}
+                          </button>
+                        </>
+                      ) : null}
+
                       {canPublishByBilling ? (
                         <button
                           type="button"

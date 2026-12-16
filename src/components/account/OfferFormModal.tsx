@@ -12,6 +12,7 @@ import {
   OFFER_CATEGORIES,
 } from '@/lib/offers/constants';
 import { normalizeOfferCategoryLabel } from '@/lib/offers/categories';
+import { formatBRL, getDiscountPercentage } from '@/lib/utils';
 import type { SerializedOffer } from '@/types';
 
 interface OfferFormModalProps {
@@ -311,37 +312,54 @@ export function OfferFormModal({
             ) : null}
           </label>
 
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Preço da Oferta (R$)
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="29.90"
-                className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-sm outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
-              />
-            </label>
+          <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  Preço da Oferta (R$)
+                </span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="29.90"
+                  className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-sm outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                />
+              </label>
 
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Preço Anterior (opcional)
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={originalPrice}
-                onChange={(e) => setOriginalPrice(e.target.value)}
-                placeholder="45.00"
-                className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-sm outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
-              />
-            </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  Preço Normal / De (opcional)
+                </span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={originalPrice}
+                  onChange={(e) => setOriginalPrice(e.target.value)}
+                  placeholder="45.00"
+                  className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-sm outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900"
+                />
+              </label>
+            </div>
+            {(() => {
+              const p = Number(price.replace(',', '.'));
+              const op = Number(originalPrice.replace(',', '.'));
+              const pct =
+                Number.isFinite(p) && Number.isFinite(op) && p > 0
+                  ? getDiscountPercentage(p, op)
+                  : null;
+              if (!pct) return null;
+              return (
+                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  Desconto exibido no anúncio: {pct}% OFF (De {formatBRL(op)} por{' '}
+                  {formatBRL(p)})
+                </p>
+              );
+            })()}
           </div>
 
           <div>

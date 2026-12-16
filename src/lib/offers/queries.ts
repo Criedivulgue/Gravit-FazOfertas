@@ -47,3 +47,39 @@ export async function getActiveFeedOffers(params?: {
     return [];
   }
 }
+
+/**
+ * Busca uma única oferta pública aplicando a mesma trava tripla:
+ * status == 'active', isOwnerBlocked == false e expiresAt > now.
+ */
+export async function getActiveOfferById(
+  offerId: string
+): Promise<SerializedOffer | null> {
+  const cleanId = offerId.trim();
+  if (!cleanId) return null;
+
+  try {
+    const docSnap = await adminDb.collection('offers').doc(cleanId).get();
+    if (!docSnap.exists) {
+      return null;
+    }
+
+    const offer = serializeOfferDoc(
+      docSnap.id,
+      docSnap.data() as Record<string, unknown>
+    );
+
+    if (
+      offer.status !== 'active' ||
+      offer.isOwnerBlocked ||
+      offer.expiresAtMs <= Date.now()
+    ) {
+      return null;
+    }
+
+    return offer;
+  } catch (error) {
+    console.warn('[offers/queries] Falha ao consultar oferta por ID:', error);
+    return null;
+  }
+}

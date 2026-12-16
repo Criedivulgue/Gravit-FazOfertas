@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { AuthProvider } from '@/context/AuthContext';
 import { PWAInstallBanner } from '@/components/PWAInstallBanner';
+import { getAppBaseUrl } from '@/lib/utils';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -17,6 +18,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getAppBaseUrl()),
   title: {
     default: 'FazOfertas — Ofertas Locais em Todo o Brasil',
     template: '%s | FazOfertas',
@@ -24,6 +26,22 @@ export const metadata: Metadata = {
   description:
     'Descubra promoções e ofertas locais na sua cidade em um feed rápido e direto pelo WhatsApp.',
   manifest: '/manifest.webmanifest',
+  openGraph: {
+    siteName: 'FazOfertas',
+    type: 'website',
+    locale: 'pt_BR',
+    title: 'FazOfertas — Ofertas Locais em Todo o Brasil',
+    description:
+      'Descubra promoções e ofertas locais na sua cidade em um feed rápido e direto pelo WhatsApp.',
+    images: [{ url: '/icons/icon-512.png', width: 512, height: 512, alt: 'FazOfertas' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FazOfertas — Ofertas Locais em Todo o Brasil',
+    description:
+      'Descubra promoções e ofertas locais na sua cidade em um feed rápido e direto pelo WhatsApp.',
+    images: ['/icons/icon-512.png'],
+  },
   icons: {
     icon: [
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

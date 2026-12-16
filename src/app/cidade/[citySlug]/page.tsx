@@ -7,16 +7,12 @@ import { OfferFeedClient } from '@/components/feed/OfferFeedClient';
 import { resolveGeographicCity } from '@/lib/city-resolution';
 import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
 import { getActiveFeedOffers } from '@/lib/offers/queries';
+import { buildOfferPublicUrl, getAppBaseUrl } from '@/lib/utils';
 
 export const revalidate = 300;
 
 function buildCityCanonicalUrl(canonicalSlug: string): string {
-  const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL ||
-    'https://fazofertas--fazofertas.us-east4.hosted.app'
-  ).replace(/\/+$/, '');
-
-  return `${appUrl}/cidade/${canonicalSlug}`;
+  return `${getAppBaseUrl()}/cidade/${canonicalSlug}`;
 }
 
 interface CityPageProps {
@@ -51,6 +47,13 @@ export async function generateMetadata({
       url: canonicalUrl,
       type: 'website',
       locale: 'pt_BR',
+      images: [{ url: '/icons/icon-512.png', width: 512, height: 512, alt: `Ofertas em ${city}/${uf}` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `Ofertas em ${city} - ${uf} | FazOfertas`,
+      description: `Promoções locais em ${city}/${uf} atualizadas diariamente.`,
+      images: ['/icons/icon-512.png'],
     },
   };
 }
@@ -130,7 +133,7 @@ export default async function CityPage({ params }: CityPageProps) {
         '@type': 'ListItem',
         position: idx + 1,
         name: offer.title,
-        url: `${canonicalUrl}/#${offer.id}`,
+        url: buildOfferPublicUrl(offer.id),
       })),
     },
   };

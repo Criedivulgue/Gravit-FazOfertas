@@ -54,6 +54,22 @@ const OfferPayloadSchema = z.object({
 
 export type OfferFormInput = z.infer<typeof OfferPayloadSchema>;
 
+function revalidateOfferPaths(
+  offerId: string,
+  citySlug?: string,
+  previousCitySlug?: string
+): void {
+  revalidatePath('/');
+  revalidatePath('/sitemap.xml');
+  revalidatePath(`/oferta/${offerId}`);
+  if (citySlug) {
+    revalidatePath(`/cidade/${citySlug}`);
+  }
+  if (previousCitySlug && previousCitySlug !== citySlug) {
+    revalidatePath(`/cidade/${previousCitySlug}`);
+  }
+}
+
 function buildSearchTags(
   title: string,
   category: string,
@@ -213,8 +229,7 @@ export async function createOffer(
         { merge: true }
       );
 
-    revalidatePath('/');
-    revalidatePath(`/cidade/${city.canonicalSlug}`);
+    revalidateOfferPaths(docRef.id, city.canonicalSlug);
 
     return {
       ok: true,
@@ -303,11 +318,11 @@ export async function updateOffer(
       citySlug: city.canonicalSlug,
     });
 
-    revalidatePath('/');
-    revalidatePath(`/cidade/${city.canonicalSlug}`);
-    if (typeof existing.citySlug === 'string' && existing.citySlug !== city.canonicalSlug) {
-      revalidatePath(`/cidade/${existing.citySlug}`);
-    }
+    revalidateOfferPaths(
+      offerId,
+      city.canonicalSlug,
+      typeof existing.citySlug === 'string' ? existing.citySlug : undefined
+    );
 
     return { ok: true };
   } catch (error) {
@@ -381,10 +396,10 @@ export async function renewOffer(
       expiresAt: newExpiresAt,
     });
 
-    revalidatePath('/');
-    if (typeof existing.citySlug === 'string') {
-      revalidatePath(`/cidade/${existing.citySlug}`);
-    }
+    revalidateOfferPaths(
+      offerId,
+      typeof existing.citySlug === 'string' ? existing.citySlug : undefined
+    );
 
     return { ok: true };
   } catch (error) {
@@ -413,10 +428,10 @@ export async function deleteOffer(
 
     await offerRef.delete();
 
-    revalidatePath('/');
-    if (typeof existing.citySlug === 'string') {
-      revalidatePath(`/cidade/${existing.citySlug}`);
-    }
+    revalidateOfferPaths(
+      offerId,
+      typeof existing.citySlug === 'string' ? existing.citySlug : undefined
+    );
 
     return { ok: true };
   } catch (error) {

@@ -9,11 +9,15 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BrandLogo } from '@/components/BrandLogo';
+import { getAppBaseUrl } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Como Funciona',
   description:
     'Entenda em 4 passos simples como anunciar até 10 ofertas locais na sua cidade por R$ 30,00/mês no FazOfertas.',
+  alternates: {
+    canonical: `${getAppBaseUrl()}/como-funciona`,
+  },
 };
 
 const STEPS = [
@@ -28,7 +32,7 @@ const STEPS = [
     number: '2',
     title: 'Publique até 10 ofertas simultâneas na sua cidade',
     description:
-      'Cada oferta aparece no feed nacional e no endereço exclusivo da sua cidade (suacidade.fazofertas.com), com botão direto para o seu WhatsApp.',
+      'Cada oferta aparece no feed nacional e na página exclusiva da sua cidade (/cidade/sua-cidade), com link compartilhável e botão direto para o seu WhatsApp.',
     icon: MapPin,
   },
   {
