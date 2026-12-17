@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Download,
-  HelpCircle,
+  Flame,
   Home,
+  MapPin,
   Moon,
-  PlusSquare,
-  Search,
+  Sparkles,
   Sun,
   User as UserIcon,
 } from 'lucide-react';
@@ -121,7 +121,7 @@ export function AppShell({
             href="/"
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
-              pathname === '/' || pathname.startsWith('/cidade')
+              pathname === '/'
                 ? 'text-[#E1306C]'
                 : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
             )}
@@ -132,18 +132,23 @@ export function AppShell({
 
           <Link
             href="/#buscar"
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
+              pathname.startsWith('/cidade')
+                ? 'text-[#E1306C]'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+            )}
           >
-            <Search className="h-5 w-5" />
-            <span>Buscar</span>
+            <MapPin className="h-5 w-5" />
+            <span>Na Cidade</span>
           </Link>
 
           <Link
-            href="/account?new=1"
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#E1306C]"
+            href="/#vitrine-ml"
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
-            <PlusSquare className="h-6 w-6" />
-            <span>Publicar</span>
+            <Flame className="h-5 w-5 text-[#FFE600]" />
+            <span>Destaques ML</span>
           </Link>
 
           <Link
@@ -155,15 +160,15 @@ export function AppShell({
                 : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
             )}
           >
-            <HelpCircle className="h-5 w-5" />
-            <span>Como Funciona</span>
+            <Sparkles className="h-5 w-5" />
+            <span>Entenda</span>
           </Link>
 
           <Link
             href="/account"
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
-              pathname === '/account' || pathname === '/login'
+              pathname === '/account' || pathname === '/login' || pathname === '/admin'
                 ? 'text-[#E1306C]'
                 : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
             )}

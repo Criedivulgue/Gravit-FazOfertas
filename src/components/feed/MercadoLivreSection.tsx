@@ -31,7 +31,11 @@ export function MercadoLivreSection({
   }
 
   return (
-    <section aria-label="Vitrine Mercado Livre + Ofertas Locais" className="space-y-4 pt-1">
+    <section
+      id="vitrine-ml"
+      aria-label="Vitrine Mercado Livre + Ofertas Locais"
+      className="space-y-4 pt-1"
+    >
       <div className="grid grid-cols-1 gap-0 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
         {offers.map((offer) => {
           const hasPrice =
