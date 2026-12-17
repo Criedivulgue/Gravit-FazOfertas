@@ -30,6 +30,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Alimentação', 'Alimentacao', 'Comida', 'Restaurantes'],
     keywords: ['alimentacao', 'comida', 'lanche', 'pizza', 'burger', 'hamburguer', 'restaurante', 'cafe', 'chocolate', 'doce'],
     mlQuery: 'alimentos cafe chocolate',
+    mlCategoryId: 'MLB1403',
     supportsMlCatalog: true,
   },
   {
@@ -39,6 +40,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Mercado e Bebidas', 'Mercado', 'Supermercado'],
     keywords: ['mercado', 'supermercado', 'bebida', 'bebidas', 'cafe', 'cerveja', 'vinho', 'limpeza', 'despensa'],
     mlQuery: 'mercado bebidas limpeza',
+    mlCategoryId: 'MLB1403',
     supportsMlCatalog: true,
   },
   {
@@ -48,6 +50,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Eletrônicos e Celulares', 'Eletrônicos', 'Eletronicos', 'Celulares'],
     keywords: ['eletronico', 'eletronicos', 'celular', 'smartphone', 'iphone', 'samsung', 'xiaomi', 'tv', 'fone', 'audio', 'tablet', 'relogio'],
     mlQuery: 'eletronicos celular smartphone',
+    mlCategoryId: 'MLB1051',
     supportsMlCatalog: true,
   },
   {
@@ -57,6 +60,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Games e Informática', 'Games e Tech', 'Informática', 'Games'],
     keywords: ['game', 'gamer', 'games', 'notebook', 'computador', 'pc', 'console', 'playstation', 'xbox', 'teclado', 'mouse', 'monitor', 'impressora'],
     mlQuery: 'gamer notebook informatica',
+    mlCategoryId: 'MLB1144',
     supportsMlCatalog: true,
   },
   {
@@ -66,6 +70,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Casa e Decoração', 'Casa e Cozinha', 'Casa'],
     keywords: ['casa', 'cozinha', 'decoracao', 'movel', 'moveis', 'panela', 'panelas', 'cama', 'mesa', 'banho', 'robo', 'aspirador', 'eletrodomestico'],
     mlQuery: 'casa cozinha decoracao',
+    mlCategoryId: 'MLB1574',
     supportsMlCatalog: true,
   },
   {
@@ -75,6 +80,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Moda e Acessórios', 'Moda', 'Roupas e Calçados'],
     keywords: ['moda', 'roupa', 'roupas', 'tenis', 'calcado', 'sapato', 'bolsa', 'camisa', 'vestido', 'jaqueta', 'acessorio'],
     mlQuery: 'moda tenis roupas',
+    mlCategoryId: 'MLB1430',
     supportsMlCatalog: true,
   },
   {
@@ -84,6 +90,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Beleza e Saúde', 'Beleza', 'Saúde'],
     keywords: ['beleza', 'perfume', 'maquiagem', 'saude', 'skincare', 'shampoo', 'creme', 'suplemento', 'vitamina'],
     mlQuery: 'beleza perfume saude',
+    mlCategoryId: 'MLB1246',
     supportsMlCatalog: true,
   },
   {
@@ -93,6 +100,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Ferramentas e Construção', 'Ferramentas', 'Construção'],
     keywords: ['ferramenta', 'ferramentas', 'furadeira', 'parafusadeira', 'lavadora', 'alta pressao', 'construcao', 'obra', 'chave', 'serra'],
     mlQuery: 'ferramentas furadeira lavadora',
+    mlCategoryId: 'MLB263532',
     supportsMlCatalog: true,
   },
   {
@@ -102,6 +110,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Esportes e Lazer', 'Esportes', 'Lazer e Eventos', 'Fitness'],
     keywords: ['esporte', 'esportes', 'academia', 'bike', 'bicicleta', 'fitness', 'camping', 'lazer', 'treino', 'corrida'],
     mlQuery: 'esporte academia bicicleta',
+    mlCategoryId: 'MLB1276',
     supportsMlCatalog: true,
   },
   {
@@ -111,6 +120,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Automotivo', 'Carros e Motos', 'Acessórios para Veículos'],
     keywords: ['automotivo', 'carro', 'moto', 'pneu', 'capacete', 'oleo', 'farol', 'aspirador automotivo'],
     mlQuery: 'automotivo carro moto',
+    mlCategoryId: 'MLB5672',
     supportsMlCatalog: true,
   },
   {
@@ -120,6 +130,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Pets', 'Pet Shop', 'Animais'],
     keywords: ['pet', 'pets', 'racao', 'cachorro', 'gato', 'petshop', 'coleira', 'areia'],
     mlQuery: 'pets racao cachorro gato',
+    mlCategoryId: 'MLB1071',
     supportsMlCatalog: true,
   },
   {
@@ -129,6 +140,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Presentes e Brinquedos', 'Presentes', 'Brinquedos', 'Natal'],
     keywords: ['presente', 'presentes', 'brinquedo', 'brinquedos', 'natal', 'arvore', 'kit', 'festa', 'decoracao natal'],
     mlQuery: 'presente brinquedo kit',
+    mlCategoryId: 'MLB1132',
     supportsMlCatalog: true,
   },
   {
@@ -138,6 +150,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Serviços Locais', 'Serviços', 'Servicos'],
     keywords: ['servico', 'servicos', 'conserto', 'manutencao', 'frete', 'aula', 'estetica', 'barbearia', 'instalacao'],
     mlQuery: 'oferta do dia',
+    mlCategoryId: 'MLB1540',
     supportsMlCatalog: false,
   },
   {
@@ -146,6 +159,7 @@ export const OFFER_CATEGORY_DEFINITIONS = [
     aliases: ['Outros', 'Geral'],
     keywords: [],
     mlQuery: 'oferta do dia',
+    mlCategoryId: 'MLB1953',
     supportsMlCatalog: true,
   },
 ] as const satisfies readonly OfferCategoryDefinition[];

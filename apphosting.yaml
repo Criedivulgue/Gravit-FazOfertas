@@ -95,3 +95,18 @@ env:
     availability:
       - BUILD
       - RUNTIME
+
+  - variable: MERCADOLIVRE_CLIENT_ID
+    secret: MERCADOLIVRE_CLIENT_ID
+    availability:
+      - RUNTIME
+
+  - variable: MERCADOLIVRE_CLIENT_SECRET
+    secret: MERCADOLIVRE_CLIENT_SECRET
+    availability:
+      - RUNTIME
+
+  - variable: MERCADOLIVRE_REFRESH_TOKEN
+    secret: MERCADOLIVRE_REFRESH_TOKEN
+    availability:
+      - RUNTIME

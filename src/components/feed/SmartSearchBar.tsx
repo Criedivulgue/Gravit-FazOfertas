@@ -34,6 +34,10 @@ interface SmartSearchBarProps {
   onResults: (payload: {
     internalOffers: SerializedOffer[];
     externalOffers: ExternalOffer[];
+    externalHasMore: boolean;
+    externalNextOffset: number;
+    externalQueryUsed: string;
+    externalCategoryId: string;
     assistantTip: string | null;
     usedAi: boolean;
     isFiltered: boolean;
@@ -150,6 +154,10 @@ export function SmartOfferSearchBar({
       onResults({
         internalOffers: data.internalOffers,
         externalOffers: data.externalOffers,
+        externalHasMore: data.externalHasMore,
+        externalNextOffset: data.externalNextOffset,
+        externalQueryUsed: data.externalQueryUsed,
+        externalCategoryId: nextChipId ?? '',
         assistantTip: data.assistantTip ?? null,
         usedAi: data.usedAi,
         isFiltered: Boolean(nextQuery.trim() || nextCitySlug || nextChipId),

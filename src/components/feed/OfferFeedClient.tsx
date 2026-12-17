@@ -15,12 +15,16 @@ import type { ExternalOffer, SerializedOffer } from '@/types';
 interface OfferFeedClientProps {
   initialInternalOffers: SerializedOffer[];
   initialExternalOffers: ExternalOffer[];
+  initialExternalHasMore?: boolean;
+  initialExternalNextOffset?: number;
   initialCity?: GeographicCity | null;
 }
 
 export function OfferFeedClient({
   initialInternalOffers,
   initialExternalOffers,
+  initialExternalHasMore = false,
+  initialExternalNextOffset = 0,
   initialCity = null,
 }: OfferFeedClientProps) {
   const [internalOffers, setInternalOffers] = useState<SerializedOffer[]>(
@@ -29,6 +33,14 @@ export function OfferFeedClient({
   const [externalOffers, setExternalOffers] = useState<ExternalOffer[]>(
     initialExternalOffers
   );
+  const [externalHasMore, setExternalHasMore] = useState(initialExternalHasMore);
+  const [externalNextOffset, setExternalNextOffset] = useState(
+    initialExternalNextOffset
+  );
+  const [externalQueryUsed, setExternalQueryUsed] = useState('');
+  const [externalCategoryId, setExternalCategoryId] = useState('');
+  const [loadingMoreExternal, setLoadingMoreExternal] = useState(false);
+
   const [assistantTip, setAssistantTip] = useState<string | null>(null);
   const [activeCitySlug, setActiveCitySlug] = useState<string>(
     initialCity?.canonicalSlug ?? ''
@@ -41,6 +53,45 @@ export function OfferFeedClient({
         ? initialCity
         : null;
 
+  async function handleLoadMoreExternal() {
+    if (loadingMoreExternal || !externalHasMore) return;
+    setLoadingMoreExternal(true);
+    try {
+      const searchParams = new URLSearchParams({
+        limit: '12',
+        offset: String(externalNextOffset),
+      });
+      if (externalQueryUsed) {
+        searchParams.set('q', externalQueryUsed);
+      }
+      if (externalCategoryId) {
+        searchParams.set('categoryId', externalCategoryId);
+      }
+
+      const res = await fetch(`/api/ml-offers?${searchParams.toString()}`);
+      if (!res.ok) return;
+
+      const data = (await res.json()) as {
+        items?: ExternalOffer[];
+        hasMore?: boolean;
+        nextOffset?: number;
+      };
+
+      const incoming = data.items ?? [];
+      setExternalOffers((prev) => {
+        const existingIds = new Set(prev.map((item) => item.id));
+        const unique = incoming.filter((item) => !existingIds.has(item.id));
+        return [...prev, ...unique];
+      });
+      setExternalHasMore(Boolean(data.hasMore) && incoming.length > 0);
+      if (typeof data.nextOffset === 'number') {
+        setExternalNextOffset(data.nextOffset);
+      }
+    } finally {
+      setLoadingMoreExternal(false);
+    }
+  }
+
   return (
     <div>
       <SmartOfferSearchBar
@@ -51,12 +102,20 @@ export function OfferFeedClient({
         onResults={(payload) => {
           setInternalOffers(payload.internalOffers);
           setExternalOffers(payload.externalOffers);
+          setExternalHasMore(payload.externalHasMore);
+          setExternalNextOffset(payload.externalNextOffset);
+          setExternalQueryUsed(payload.externalQueryUsed);
+          setExternalCategoryId(payload.externalCategoryId);
           setAssistantTip(payload.assistantTip);
           setActiveCitySlug(payload.activeCitySlug);
         }}
         onReset={() => {
           setInternalOffers(initialInternalOffers);
           setExternalOffers(initialExternalOffers);
+          setExternalHasMore(initialExternalHasMore);
+          setExternalNextOffset(initialExternalNextOffset);
+          setExternalQueryUsed('');
+          setExternalCategoryId('');
           setAssistantTip(null);
           setActiveCitySlug(initialCity?.canonicalSlug ?? '');
         }}
@@ -114,7 +173,14 @@ export function OfferFeedClient({
         ) : null}
 
         {/* BLOCO 2 (LOGO ABAIXO): VITRINE EXCLUSIVA MERCADO LIVRE */}
-        <MercadoLivreSection offers={externalOffers} />
+        <MercadoLivreSection
+          offers={externalOffers}
+          hasMore={externalHasMore}
+          loadingMore={loadingMoreExternal}
+          onLoadMore={() => {
+            void handleLoadMoreExternal();
+          }}
+        />
       </div>
     </div>
   );

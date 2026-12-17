@@ -7,7 +7,7 @@ import {
 } from '@/lib/billing/ai-credits';
 import { resolveGeographicCity } from '@/lib/city-resolution';
 import { adminAuth } from '@/lib/firebase/admin-sdk';
-import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
+import { fetchMercadoLivreOffersPage } from '@/lib/mercadolivre-api';
 import {
   findOfferCategoryDefinition,
   findSearchChipById,
@@ -26,6 +26,9 @@ export type HybridSearchAiStatus =
 export interface HybridSearchResult {
   internalOffers: SerializedOffer[];
   externalOffers: ExternalOffer[];
+  externalHasMore: boolean;
+  externalNextOffset: number;
+  externalQueryUsed: string;
   assistantTip?: string;
   usedAi: boolean;
   aiStatus: HybridSearchAiStatus;
@@ -187,15 +190,21 @@ export async function searchHybridOffers(params: {
       : activeInternal;
 
   if (!query) {
-    const externalOffers = await fetchMercadoLivreOffers({
-      query: isDiscoveryChip ? activeChip.mlQuery : categoryDef?.mlQuery ?? '',
+    const mlQueryForChip =
+      isDiscoveryChip && activeChip.id !== 'em-alta' ? activeChip.mlQuery : '';
+    const externalPage = await fetchMercadoLivreOffersPage({
+      query: mlQueryForChip,
       categoryId: categoryDef?.id,
       limit: 12,
+      offset: 0,
     });
 
     return {
       internalOffers: categoryScopedInternal.slice(0, 40),
-      externalOffers,
+      externalOffers: externalPage.items,
+      externalHasMore: externalPage.hasMore,
+      externalNextOffset: externalPage.nextOffset,
+      externalQueryUsed: mlQueryForChip,
       usedAi: false,
       aiStatus: 'disabled',
     };
@@ -287,15 +296,19 @@ export async function searchHybridOffers(params: {
   }
 
   // Estágio 3: Busca externa no Mercado Livre (com cache de 20 min)
-  const externalOffers = await fetchMercadoLivreOffers({
+  const externalPage = await fetchMercadoLivreOffersPage({
     query: mlQuery,
     categoryId: categoryDef?.id,
     limit: 12,
+    offset: 0,
   });
 
   return {
     internalOffers: finalInternalOffers.slice(0, 40),
-    externalOffers,
+    externalOffers: externalPage.items,
+    externalHasMore: externalPage.hasMore,
+    externalNextOffset: externalPage.nextOffset,
+    externalQueryUsed: mlQuery,
     assistantTip,
     usedAi,
     aiStatus,

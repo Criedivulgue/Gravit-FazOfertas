@@ -90,7 +90,7 @@ export interface ExternalOffer {
   source: 'mercadolivre';
   title: string;
   category?: string;
-  price: number;
+  price: number | null;
   originalPrice: number | null;
   discountPercentage: number | null;
   freeShipping: boolean;
@@ -98,4 +98,6 @@ export interface ExternalOffer {
   permalink: string;
   condition: 'new' | 'used' | string;
   installmentsText?: string;
+  isBestSeller?: boolean;
+  isCurated?: boolean;
 }

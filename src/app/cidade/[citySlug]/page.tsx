@@ -5,7 +5,7 @@ import { MapPin } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { OfferFeedClient } from '@/components/feed/OfferFeedClient';
 import { resolveGeographicCity } from '@/lib/city-resolution';
-import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
+import { fetchMercadoLivreOffersPage } from '@/lib/mercadolivre-api';
 import { getActiveFeedOffers } from '@/lib/offers/queries';
 import { buildOfferPublicUrl, getAppBaseUrl } from '@/lib/utils';
 
@@ -106,12 +106,12 @@ export default async function CityPage({ params }: CityPageProps) {
   }
 
   const city = resolution.city;
-  const [internalOffers, externalOffers] = await Promise.all([
+  const [internalOffers, externalPage] = await Promise.all([
     getActiveFeedOffers({
       citySlug: city.canonicalSlug,
       limit: 40,
     }),
-    fetchMercadoLivreOffers({ query: '', limit: 12 }),
+    fetchMercadoLivreOffersPage({ query: '', limit: 12, offset: 0 }),
   ]);
 
   const canonicalUrl = buildCityCanonicalUrl(city.canonicalSlug);
@@ -146,7 +146,9 @@ export default async function CityPage({ params }: CityPageProps) {
       />
       <OfferFeedClient
         initialInternalOffers={internalOffers}
-        initialExternalOffers={externalOffers}
+        initialExternalOffers={externalPage.items}
+        initialExternalHasMore={externalPage.hasMore}
+        initialExternalNextOffset={externalPage.nextOffset}
         initialCity={city}
       />
     </AppShell>

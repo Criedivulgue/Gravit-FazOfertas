@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { AppShell } from '@/components/AppShell';
 import { OfferFeedClient } from '@/components/feed/OfferFeedClient';
-import { fetchMercadoLivreOffers } from '@/lib/mercadolivre-api';
+import { fetchMercadoLivreOffersPage } from '@/lib/mercadolivre-api';
 import { getActiveFeedOffers } from '@/lib/offers/queries';
 import { getAppBaseUrl } from '@/lib/utils';
 
@@ -14,16 +14,18 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [internalOffers, externalOffers] = await Promise.all([
+  const [internalOffers, externalPage] = await Promise.all([
     getActiveFeedOffers({ limit: 40 }),
-    fetchMercadoLivreOffers({ query: '', limit: 12 }),
+    fetchMercadoLivreOffersPage({ query: '', limit: 12, offset: 0 }),
   ]);
 
   return (
     <AppShell>
       <OfferFeedClient
         initialInternalOffers={internalOffers}
-        initialExternalOffers={externalOffers}
+        initialExternalOffers={externalPage.items}
+        initialExternalHasMore={externalPage.hasMore}
+        initialExternalNextOffset={externalPage.nextOffset}
       />
     </AppShell>
   );
