@@ -53,7 +53,9 @@ export function AppShell({
   function handleTabSelect(nextTab: string | null) {
     setActiveTab(nextTab);
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('fazofertas:tabchange'));
+      window.dispatchEvent(
+        new CustomEvent('fazofertas:tabchange', { detail: nextTab })
+      );
     }
   }
 

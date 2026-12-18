@@ -49,16 +49,20 @@ export function OfferFeedClient({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const syncViewTab = () => {
+    const syncFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       setActiveViewTab(params.get('aba'));
     };
-    syncViewTab();
-    window.addEventListener('popstate', syncViewTab);
-    window.addEventListener('fazofertas:tabchange', syncViewTab);
+    const handleTabEvent = (event: Event) => {
+      const custom = event as CustomEvent<string | null>;
+      setActiveViewTab(custom.detail ?? null);
+    };
+    syncFromUrl();
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('fazofertas:tabchange', handleTabEvent);
     return () => {
-      window.removeEventListener('popstate', syncViewTab);
-      window.removeEventListener('fazofertas:tabchange', syncViewTab);
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('fazofertas:tabchange', handleTabEvent);
     };
   }, []);
 
