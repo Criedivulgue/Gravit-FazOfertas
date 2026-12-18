@@ -37,9 +37,25 @@ export function AppShell({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    setActiveTab(params.get('aba'));
+    const syncTab = () => {
+      const params = new URLSearchParams(window.location.search);
+      setActiveTab(params.get('aba'));
+    };
+    syncTab();
+    window.addEventListener('popstate', syncTab);
+    window.addEventListener('fazofertas:tabchange', syncTab);
+    return () => {
+      window.removeEventListener('popstate', syncTab);
+      window.removeEventListener('fazofertas:tabchange', syncTab);
+    };
   }, [pathname]);
+
+  function handleTabSelect(nextTab: string | null) {
+    setActiveTab(nextTab);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('fazofertas:tabchange'));
+    }
+  }
 
   function toggleTheme() {
     const nextDark = !isDark;
@@ -126,6 +142,7 @@ export function AppShell({
         <div className="mx-auto grid h-14 max-w-lg grid-cols-5 items-center">
           <Link
             href="/"
+            onClick={() => handleTabSelect(null)}
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
               pathname === '/' && !activeTab
@@ -139,6 +156,7 @@ export function AppShell({
 
           <Link
             href="/?aba=cidade#buscar"
+            onClick={() => handleTabSelect('cidade')}
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
               (pathname === '/' && activeTab === 'cidade') ||
@@ -153,6 +171,7 @@ export function AppShell({
 
           <Link
             href="/?aba=ml#vitrine-ml"
+            onClick={() => handleTabSelect('ml')}
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
               pathname === '/' && activeTab === 'ml'

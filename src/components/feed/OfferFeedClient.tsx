@@ -45,6 +45,22 @@ export function OfferFeedClient({
   const [activeCitySlug, setActiveCitySlug] = useState<string>(
     initialCity?.canonicalSlug ?? ''
   );
+  const [activeViewTab, setActiveViewTab] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncViewTab = () => {
+      const params = new URLSearchParams(window.location.search);
+      setActiveViewTab(params.get('aba'));
+    };
+    syncViewTab();
+    window.addEventListener('popstate', syncViewTab);
+    window.addEventListener('fazofertas:tabchange', syncViewTab);
+    return () => {
+      window.removeEventListener('popstate', syncViewTab);
+      window.removeEventListener('fazofertas:tabchange', syncViewTab);
+    };
+  }, []);
 
   useEffect(() => {
     if (initialExternalOffers.length > 0) return;
@@ -60,7 +76,10 @@ export function OfferFeedClient({
         }
       })
       .catch(() => undefined);
-    return () => {
+    const showLocalSection = activeViewTab !== 'ml';
+  const showMlSection = activeViewTab !== 'cidade';
+
+  return () => {
       active = false;
     };
   }, [initialExternalOffers.length]);
@@ -110,6 +129,9 @@ export function OfferFeedClient({
       setLoadingMoreExternal(false);
     }
   }
+
+  const showLocalSection = activeViewTab !== 'ml';
+  const showMlSection = activeViewTab !== 'cidade';
 
   return (
     <div>
@@ -168,7 +190,7 @@ export function OfferFeedClient({
         </div>
 
         {/* BLOCO 1 (TOPO — PRIORIDADE SOBERANA): OFERTAS LOCAIS DA CASA */}
-        {internalOffers.length > 0 ? (
+        {showLocalSection && internalOffers.length > 0 ? (
           <section aria-label="Ofertas Locais FazOfertas" className="space-y-3">
             <div className="flex items-center justify-between px-4 sm:px-1">
               <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-50">
@@ -189,17 +211,32 @@ export function OfferFeedClient({
               ))}
             </div>
           </section>
+        ) : showLocalSection && activeViewTab === 'cidade' ? (
+          <div className="mx-3 rounded-2xl border border-dashed border-[#DBDBDB] bg-white p-6 text-center dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
+            <MapPin className="mx-auto mb-2 h-6 w-6 text-[#E1306C]" />
+            <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+              {activeCity
+                ? `Nenhuma oferta local publicada em ${activeCity.city}/${activeCity.uf} ainda`
+                : 'Nenhuma oferta local publicada ainda'}
+            </p>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Use o campo de cidade acima para consultar outro município ou seja
+              o primeiro lojista a publicar aqui.
+            </p>
+          </div>
         ) : null}
 
         {/* BLOCO 2 (LOGO ABAIXO): VITRINE EXCLUSIVA MERCADO LIVRE */}
-        <MercadoLivreSection
-          offers={externalOffers}
-          hasMore={externalHasMore}
-          loadingMore={loadingMoreExternal}
-          onLoadMore={() => {
-            void handleLoadMoreExternal();
-          }}
-        />
+        {showMlSection ? (
+          <MercadoLivreSection
+            offers={externalOffers}
+            hasMore={externalHasMore}
+            loadingMore={loadingMoreExternal}
+            onLoadMore={() => {
+              void handleLoadMoreExternal();
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );
