@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { MapPin, PlusSquare, Sparkles } from 'lucide-react';
 import { MercadoLivreSection } from '@/components/feed/MercadoLivreSection';
@@ -45,6 +45,25 @@ export function OfferFeedClient({
   const [activeCitySlug, setActiveCitySlug] = useState<string>(
     initialCity?.canonicalSlug ?? ''
   );
+
+  useEffect(() => {
+    if (initialExternalOffers.length > 0) return;
+    let active = true;
+    void fetch('/api/ml-offers?limit=12&offset=0')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { items?: ExternalOffer[]; hasMore?: boolean; nextOffset?: number } | null) => {
+        if (!active || !data?.items?.length) return;
+        setExternalOffers(data.items);
+        setExternalHasMore(Boolean(data.hasMore));
+        if (typeof data.nextOffset === 'number') {
+          setExternalNextOffset(data.nextOffset);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [initialExternalOffers.length]);
 
   const activeCity =
     activeCitySlug && activeCitySlug !== initialCity?.canonicalSlug

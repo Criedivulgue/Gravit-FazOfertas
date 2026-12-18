@@ -26,6 +26,7 @@ export function AppShell({
   cityLabel?: string;
 }) {
   const pathname = usePathname();
+  const [activeTab, setActiveTab] = useState<string | null>(null);
   const { user } = useAuth();
   const { isInstallable, promptInstall } = usePWAInstall();
   const [isDark, setIsDark] = useState(true);
@@ -33,6 +34,12 @@ export function AppShell({
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains('dark'));
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    setActiveTab(params.get('aba'));
+  }, [pathname]);
 
   function toggleTheme() {
     const nextDark = !isDark;
@@ -121,7 +128,7 @@ export function AppShell({
             href="/"
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
-              pathname === '/'
+              pathname === '/' && !activeTab
                 ? 'text-[#E1306C]'
                 : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
             )}
@@ -131,10 +138,11 @@ export function AppShell({
           </Link>
 
           <Link
-            href="/#buscar"
+            href="/?aba=cidade#buscar"
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
-              pathname.startsWith('/cidade')
+              (pathname === '/' && activeTab === 'cidade') ||
+                pathname.startsWith('/cidade')
                 ? 'text-[#E1306C]'
                 : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
             )}
@@ -144,10 +152,22 @@ export function AppShell({
           </Link>
 
           <Link
-            href="/#vitrine-ml"
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            href="/?aba=ml#vitrine-ml"
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition',
+              pathname === '/' && activeTab === 'ml'
+                ? 'text-[#E1306C]'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+            )}
           >
-            <Flame className="h-5 w-5 text-[#FFE600]" />
+            <Flame
+              className={cn(
+                'h-5 w-5',
+                pathname === '/' && activeTab === 'ml'
+                  ? 'text-[#E1306C]'
+                  : 'text-[#FFE600]'
+              )}
+            />
             <span>Destaques ML</span>
           </Link>
 
