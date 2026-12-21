@@ -43,10 +43,8 @@ export function AppShell({
     };
     syncTab();
     window.addEventListener('popstate', syncTab);
-    window.addEventListener('fazofertas:tabchange', syncTab);
     return () => {
       window.removeEventListener('popstate', syncTab);
-      window.removeEventListener('fazofertas:tabchange', syncTab);
     };
   }, [pathname]);
 
