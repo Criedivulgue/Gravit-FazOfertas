@@ -81,9 +81,9 @@ export function OfferFeedClient({
       })
       .catch(() => undefined);
     const showLocalSection = activeViewTab !== 'ml';
-  const showMlSection = activeViewTab !== 'cidade';
+    const showMlSection = activeViewTab !== 'cidade';
 
-  return () => {
+    return () => {
       active = false;
     };
   }, [initialExternalOffers.length]);
@@ -224,8 +224,7 @@ export function OfferFeedClient({
                 : 'Nenhuma oferta local publicada ainda'}
             </p>
             <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              Use o campo de cidade acima para consultar outro município ou seja
-              o primeiro lojista a publicar aqui.
+              Seja o primeiro lojista a publicar aqui, e ganhe 10 Créditos IA para pesquisas avançadas.
             </p>
           </div>
         ) : null}
