@@ -12,13 +12,13 @@ runConfig:
 
 env:
   - variable: NEXT_PUBLIC_APP_URL
-    value: https://fazofertas--fazofertas.us-east4.hosted.app
+    value: https://fazofertas.com.br
     availability:
       - BUILD
       - RUNTIME
 
   - variable: NEXT_PUBLIC_ROOT_DOMAIN
-    value: fazofertas.com
+    value: fazofertas.com.br
     availability:
       - BUILD
       - RUNTIME

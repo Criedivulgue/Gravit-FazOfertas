@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const DEFAULT_APP_URL = 'https://fazofertas--fazofertas.us-east4.hosted.app';
+const DEFAULT_APP_URL = 'https://fazofertas.com.br';
 
 export function getAppBaseUrl(): string {
   return (process.env.NEXT_PUBLIC_APP_URL || DEFAULT_APP_URL).replace(/\/+$/, '');
