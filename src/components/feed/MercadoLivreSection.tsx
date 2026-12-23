@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Flame,
   Loader2,
+  MessageCircle,
   ShoppingBag,
   Sparkles,
   Truck,
@@ -40,6 +41,9 @@ export function MercadoLivreSection({
         {offers.map((offer) => {
           const hasPrice =
             typeof offer.price === 'number' && offer.price > 0;
+          const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(
+            `🔥 ${offer.title}\n👉 Confira no Mercado Livre: ${offer.permalink}`
+          )}`;
 
           return (
             <article
@@ -63,6 +67,16 @@ export function MercadoLivreSection({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
+                  <a
+                    href={whatsappShareHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Compartilhar no WhatsApp"
+                    aria-label="Compartilhar oferta no WhatsApp"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                  </a>
                   {offer.discountPercentage && offer.discountPercentage > 0 ? (
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                       {offer.discountPercentage}% OFF
@@ -74,10 +88,10 @@ export function MercadoLivreSection({
                       Frete Grátis
                     </span>
                   ) : null}
-                  {!hasPrice && offer.isBestSeller ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                      <Flame className="h-3 w-3" />
-                      Mais Vendido
+                  {!hasPrice ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-1 text-[11px] font-bold text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300">
+                      <Sparkles className="h-3 w-3" />
+                      Super ofertas ML
                     </span>
                   ) : null}
                 </div>
@@ -123,16 +137,14 @@ export function MercadoLivreSection({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full bg-pink-50 font-bold text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300 ${
-                      hasPrice
-                        ? 'px-2.5 py-1 text-[11px]'
-                        : 'px-3 py-1.5 text-xs'
-                    }`}
-                  >
-                    <Sparkles className={hasPrice ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
-                    Super FazOferta • ML
-                  </span>
+                  {offer.isBestSeller ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                      <Flame className="h-3.5 w-3.5" />
+                      Mais Vendido
+                    </span>
+                  ) : (
+                    <span />
+                  )}
 
                   <a
                     href={offer.permalink}
