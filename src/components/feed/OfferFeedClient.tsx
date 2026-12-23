@@ -67,26 +67,31 @@ export function OfferFeedClient({
   }, []);
 
   useEffect(() => {
-    if (initialExternalOffers.length > 0) return;
+    const hasAutomaticMlItems = initialExternalOffers.some(
+      (item) => !item.isCurated
+    );
+    if (hasAutomaticMlItems) return;
     let active = true;
     void fetch('/api/ml-offers?limit=12&offset=0')
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { items?: ExternalOffer[]; hasMore?: boolean; nextOffset?: number } | null) => {
         if (!active || !data?.items?.length) return;
-        setExternalOffers(data.items);
+        setExternalOffers((prev) => {
+          const seen = new Set(prev.map((item) => item.id));
+          const unique = data.items!.filter((item) => !seen.has(item.id));
+          return [...prev, ...unique];
+        });
         setExternalHasMore(Boolean(data.hasMore));
         if (typeof data.nextOffset === 'number') {
           setExternalNextOffset(data.nextOffset);
         }
       })
       .catch(() => undefined);
-    const showLocalSection = activeViewTab !== 'ml';
-    const showMlSection = activeViewTab !== 'cidade';
 
     return () => {
       active = false;
     };
-  }, [initialExternalOffers.length]);
+  }, [initialExternalOffers]);
 
   const activeCity =
     activeCitySlug && activeCitySlug !== initialCity?.canonicalSlug
