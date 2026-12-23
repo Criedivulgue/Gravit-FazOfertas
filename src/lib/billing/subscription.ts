@@ -235,6 +235,18 @@ export async function evaluateAndSyncUserSubscription(params: {
     returnPolicy: isValidReturnPolicy(data.returnPolicy)
       ? data.returnPolicy
       : undefined,
+    affiliateSlug:
+      typeof data.affiliateSlug === 'string' && data.affiliateSlug
+        ? data.affiliateSlug
+        : undefined,
+    affiliateMattWord:
+      typeof data.affiliateMattWord === 'string' && data.affiliateMattWord
+        ? data.affiliateMattWord
+        : undefined,
+    affiliateMattTool:
+      typeof data.affiliateMattTool === 'string' && data.affiliateMattTool
+        ? data.affiliateMattTool
+        : undefined,
     subscription: evaluated,
     aiQuota: computeAiQuotaState(data, nowMs),
   };

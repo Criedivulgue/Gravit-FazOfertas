@@ -47,6 +47,9 @@ export interface SerializedUserProfile {
   citySlug?: string;
   deliveryMode?: DeliveryMode;
   returnPolicy?: ReturnPolicy;
+  affiliateSlug?: string;
+  affiliateMattWord?: string;
+  affiliateMattTool?: string;
   isSuperAdmin?: boolean;
   subscription: SerializedSubscription;
   aiQuota: SerializedAiQuota;

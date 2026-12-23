@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Share2,
   ShieldCheck,
+  ShoppingBag,
   Trash2,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
@@ -225,6 +226,31 @@ function AccountContent() {
           {actionSuccess}
         </div>
       ) : null}
+
+      {/* Botão destaque: Seja um Afiliado Mercado Livre + FazOfertas */}
+      <Link
+        href="/account/afiliado"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#FFE600]/60 bg-[#FFE600]/15 p-4 text-xs transition hover:bg-[#FFE600]/25 dark:bg-[#FFE600]/10"
+      >
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
+            <ShoppingBag className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="font-bold text-zinc-900 dark:text-zinc-50">
+              SEJA UM AFILIADO MERCADO LIVRE + FAZOFERTAS
+            </p>
+            <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
+              {profile.affiliateSlug
+                ? `Vitrine ativa: /a/${profile.affiliateSlug} (usando seu código ML)`
+                : 'Tenha sua vitrine própria com produtos do ML e ganhe comissões'}
+            </p>
+          </div>
+        </div>
+        <span className="shrink-0 rounded-lg bg-[#FFE600] px-3 py-1.5 font-bold text-zinc-900">
+          {profile.affiliateSlug ? 'Gerenciar' : 'Ativar'}
+        </span>
+      </Link>
 
       {/* Atalho exclusivo para Super Administrador */}
       {profile.isSuperAdmin ? (

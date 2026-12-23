@@ -231,3 +231,99 @@ export async function markAdminMessageAsRead(
     return { ok: false, error: 'Falha ao marcar mensagem como lida.' };
   }
 }
+
+const RESERVED_AFFILIATE_SLUGS = new Set([
+  'admin',
+  'account',
+  'login',
+  'api',
+  'cidade',
+  'oferta',
+  'como-funciona',
+  'a',
+  'loja',
+  'sitemap',
+  'robots',
+]);
+
+const AffiliateSettingsSchema = z.object({
+  affiliateSlug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(3, 'O nome da sua loja deve ter pelo menos 3 caracteres.')
+    .max(30, 'O nome da sua loja deve ter no máximo 30 caracteres.')
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      'Use apenas letras minúsculas, números e hífen (ex: lojadojoao).'
+    ),
+  affiliateMattWord: z
+    .string()
+    .trim()
+    .min(3, 'Informe sua etiqueta matt_word do Mercado Livre.')
+    .max(60),
+  affiliateMattTool: z
+    .string()
+    .trim()
+    .regex(/^\d{4,20}$/, 'O código matt_tool deve conter apenas números.'),
+});
+
+export async function updateAffiliateSettings(
+  idToken: string,
+  input: z.infer<typeof AffiliateSettingsSchema>
+): Promise<{ ok: true } | ActionErrorResult> {
+  try {
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    const parsed = AffiliateSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? 'Dados de afiliado inválidos.',
+      };
+    }
+
+    const { affiliateSlug, affiliateMattWord, affiliateMattTool } = parsed.data;
+    if (RESERVED_AFFILIATE_SLUGS.has(affiliateSlug)) {
+      return {
+        ok: false,
+        error: 'Este nome é reservado pelo sistema. Escolha outro.',
+      };
+    }
+
+    const existingSnap = await adminDb
+      .collection('users')
+      .where('affiliateSlug', '==', affiliateSlug)
+      .limit(2)
+      .get();
+
+    const takenByOther = existingSnap.docs.some((d) => d.id !== decoded.uid);
+    if (takenByOther) {
+      return {
+        ok: false,
+        error: 'Este link de loja já está em uso. Escolha outro nome.',
+      };
+    }
+
+    await adminDb
+      .collection('users')
+      .doc(decoded.uid)
+      .set(
+        {
+          uid: decoded.uid,
+          affiliateSlug,
+          affiliateMattWord,
+          affiliateMattTool,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+
+    return { ok: true };
+  } catch (error) {
+    console.error('[actions/account] updateAffiliateSettings erro:', error);
+    return {
+      ok: false,
+      error: 'Não foi possível salvar suas configurações de afiliado.',
+    };
+  }
+}

@@ -18,13 +18,35 @@ interface MercadoLivreSectionProps {
   offers: ExternalOffer[];
   hasMore?: boolean;
   loadingMore?: boolean;
+  affiliateTag?: string;
   onLoadMore?: () => void;
+}
+
+function resolveOfferPermalink(rawUrl: string, affiliateTag?: string): string {
+  if (!affiliateTag) return rawUrl;
+  try {
+    const url = new URL(rawUrl);
+    const host = url.hostname.toLowerCase();
+    const isShort =
+      host === 'meli.la' ||
+      url.pathname.startsWith('/sec/') ||
+      url.pathname.startsWith('/social/');
+    if (isShort) return rawUrl;
+    const params = new URLSearchParams(affiliateTag);
+    params.forEach((value, key) => {
+      if (key && value) url.searchParams.set(key, value);
+    });
+    return url.toString();
+  } catch {
+    return rawUrl;
+  }
 }
 
 export function MercadoLivreSection({
   offers,
   hasMore = false,
   loadingMore = false,
+  affiliateTag,
   onLoadMore,
 }: MercadoLivreSectionProps) {
   if (offers.length === 0) {
@@ -41,8 +63,12 @@ export function MercadoLivreSection({
         {offers.map((offer) => {
           const hasPrice =
             typeof offer.price === 'number' && offer.price > 0;
+          const targetPermalink = resolveOfferPermalink(
+            offer.permalink,
+            affiliateTag
+          );
           const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(
-            `🔥 ${offer.title}\n👉 Confira no Mercado Livre: ${offer.permalink}`
+            `🔥 ${offer.title}\n👉 Confira no Mercado Livre: ${targetPermalink}`
           )}`;
 
           return (
@@ -147,7 +173,7 @@ export function MercadoLivreSection({
                   )}
 
                   <a
-                    href={offer.permalink}
+                    href={targetPermalink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FFE600] px-5 py-2.5 text-sm font-bold text-zinc-900 shadow-xs transition hover:brightness-95"

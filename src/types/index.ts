@@ -27,6 +27,9 @@ export interface UserProfile {
   citySlug?: string; // ex: 'recife'
   deliveryMode?: DeliveryMode;
   returnPolicy?: ReturnPolicy;
+  affiliateSlug?: string;
+  affiliateMattWord?: string;
+  affiliateMattTool?: string;
   subscription: UserSubscription;
   createdAt: Timestamp;
   updatedAt: Timestamp;

@@ -18,6 +18,7 @@ interface OfferFeedClientProps {
   initialExternalHasMore?: boolean;
   initialExternalNextOffset?: number;
   initialCity?: GeographicCity | null;
+  affiliateTag?: string;
 }
 
 export function OfferFeedClient({
@@ -26,6 +27,7 @@ export function OfferFeedClient({
   initialExternalHasMore = false,
   initialExternalNextOffset = 0,
   initialCity = null,
+  affiliateTag,
 }: OfferFeedClientProps) {
   const [internalOffers, setInternalOffers] = useState<SerializedOffer[]>(
     initialInternalOffers
@@ -237,9 +239,14 @@ export function OfferFeedClient({
         {/* BLOCO 2 (LOGO ABAIXO): VITRINE EXCLUSIVA MERCADO LIVRE */}
         {showMlSection ? (
           <MercadoLivreSection
-            offers={externalOffers}
+            offers={
+              affiliateTag
+                ? externalOffers.filter((item) => !item.isCurated)
+                : externalOffers
+            }
             hasMore={externalHasMore}
             loadingMore={loadingMoreExternal}
+            affiliateTag={affiliateTag}
             onLoadMore={() => {
               void handleLoadMoreExternal();
             }}
