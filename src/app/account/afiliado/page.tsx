@@ -168,22 +168,41 @@ export default function AccountAffiliatePage() {
           </h2>
           <ol className="mt-3 space-y-2.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
             <li>
-              <strong>1. Cadastre-se no Programa de Afiliados do Mercado Livre:</strong>{' '}
-              acesse o painel oficial de Afiliados e Criadores do Mercado Livre
-              com sua conta.
+              <strong>1. Acesse o Programa de Afiliados do Mercado Livre:</strong>{' '}
+              entre com sua conta em{' '}
+              <a
+                href="https://www.mercadolivre.com.br/afiliados"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#E1306C] underline"
+              >
+                mercadolivre.com.br/afiliados
+              </a>{' '}
+              (no menu da sua conta, procure por <strong>Afiliados</strong>).
             </li>
             <li>
-              <strong>2. Gere um link direto no Linkbuilder:</strong> copie um
-              link de qualquer produto no gerador oficial. Na URL gerada, você
-              verá seus dois códigos: <code>matt_word=...</code> (sua etiqueta)
-              e <code>matt_tool=...</code> (seu número de ferramenta).
+              <strong>2. Gere um link no Gerador de Links (Linkbuilder):</strong>{' '}
+              dentro do painel, abra{' '}
+              <a
+                href="https://www.mercadolivre.com.br/afiliados/linkbuilder"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#E1306C] underline"
+              >
+                Gerador de links
+              </a>
+              , cole qualquer produto do Mercado Livre e gere o link. Se vier
+              encurtado (<code>meli.la</code>), abra-o no navegador e olhe a
+              barra de endereços: lá estarão os dois códigos{' '}
+              <code>matt_word=...</code> (sua etiqueta, visível também em{' '}
+              <strong>Administrar etiquetas</strong>) e{' '}
+              <code>matt_tool=...</code> (o número da sua ferramenta).
             </li>
             <li>
-              <strong>3. Ative sua URL própria abaixo:</strong> ao salvar seus
-              códigos, todos os produtos automáticos do Mercado Livre dentro da
-              <strong> sua vitrine</strong> passarão a usar o{' '}
-              <strong>seu código de afiliado</strong> — e não mais o padrão do
-              FazOfertas.
+              <strong>3. Ative sua URL própria abaixo:</strong> informe o nome
+              curto da sua loja e cole esses dois códigos. A partir daí, todos os
+              produtos automáticos do Mercado Livre dentro da{' '}
+              <strong>sua vitrine</strong> usarão o <strong>seu código</strong>.
             </li>
           </ol>
 
