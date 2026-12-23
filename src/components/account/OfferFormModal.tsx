@@ -29,7 +29,7 @@ interface OfferFormModalProps {
   defaultDeliveryMode?: DeliveryMode;
   defaultReturnPolicy?: ReturnPolicy;
   onClose: () => void;
-  onSaved: () => Promise<void>;
+  onSaved: (meta?: { pioneerBonusCredits?: number }) => Promise<void>;
 }
 
 export function OfferFormModal({
@@ -193,7 +193,12 @@ export function OfferFormModal({
         return;
       }
 
-      await onSaved();
+      const bonus =
+        'pioneerBonusCredits' in result &&
+        typeof result.pioneerBonusCredits === 'number'
+          ? result.pioneerBonusCredits
+          : undefined;
+      await onSaved(bonus ? { pioneerBonusCredits: bonus } : undefined);
       onClose();
     } finally {
       setSubmitting(false);

@@ -73,7 +73,11 @@ export function AppShell({
       {/* Barra superior minimalista estilo Instagram */}
       <header className="sticky top-0 z-30 border-b border-[#DBDBDB] bg-white/95 backdrop-blur dark:border-[#262626] dark:bg-[#0F241C]/95">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2">
+          <Link
+            href="/"
+            onClick={() => handleTabSelect(null)}
+            className="flex items-center gap-2"
+          >
             <BrandLogo size={32} className="h-8 w-8 rounded-xl" />
             <div className="leading-tight">
               <span className="block text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-50">

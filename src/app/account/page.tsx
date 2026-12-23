@@ -565,7 +565,14 @@ function AccountContent() {
         defaultDeliveryMode={profile.deliveryMode}
         defaultReturnPolicy={profile.returnPolicy}
         onClose={() => setModalOpen(false)}
-        onSaved={loadAccount}
+        onSaved={async (meta) => {
+          await loadAccount();
+          if (meta?.pioneerBonusCredits) {
+            setActionSuccess(
+              `Parabéns! Você foi o primeiro lojista a publicar nesta cidade e ganhou +${meta.pioneerBonusCredits} Créditos IA!`
+            );
+          }
+        }}
       />
     </div>
   );

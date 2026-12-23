@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { adminAuth, adminDb } from '@/lib/firebase/admin-sdk';
 import { evaluateAndSyncUserSubscription } from '@/lib/billing/subscription';
@@ -97,7 +97,8 @@ export async function createOffer(
   idToken: string,
   rawInput: OfferFormInput
 ): Promise<
-  { ok: true; offer: SerializedOffer } | { ok: false; error: string }
+  | { ok: true; offer: SerializedOffer; pioneerBonusCredits?: number }
+  | { ok: false; error: string }
 > {
   try {
     const decoded = await adminAuth.verifyIdToken(idToken);
@@ -212,7 +213,41 @@ export async function createOffer(
 
     await docRef.set(offerRecord);
 
-    // Salva cidade/whatsapp padrão no perfil para agilizar próximas publicações
+    // Bônus de pioneiro: +10 Créditos IA para o primeiro lojista a publicar na cidade
+    let pioneerBonusCredits = 0;
+    try {
+      const existingCityOfferSnap = await adminDb
+        .collection('offers')
+        .where('citySlug', '==', city.canonicalSlug)
+        .where('status', '==', 'active')
+        .where('expiresAt', '>', nowTs)
+        .limit(2)
+        .get();
+
+      const hasOtherActiveInCity = existingCityOfferSnap.docs.some(
+        (d) => d.id !== docRef.id
+      );
+
+      if (!hasOtherActiveInCity) {
+        await adminDb
+          .collection('cityPioneers')
+          .doc(city.canonicalSlug)
+          .create({
+            citySlug: city.canonicalSlug,
+            city: city.city,
+            state: city.uf,
+            pioneerUid: decoded.uid,
+            firstOfferId: docRef.id,
+            creditsGranted: 10,
+            createdAt: createdAt,
+          });
+        pioneerBonusCredits = 10;
+      }
+    } catch {
+      // Já existe pioneiro registrado para esta cidade ou erro não-crítico
+    }
+
+    // Salva cidade/whatsapp padrão no perfil (e bônus IA se pioneiro)
     await adminDb
       .collection('users')
       .doc(decoded.uid)
@@ -222,6 +257,9 @@ export async function createOffer(
           city: city.city,
           state: city.uf,
           citySlug: city.canonicalSlug,
+          ...(pioneerBonusCredits > 0
+            ? { aiCredits: FieldValue.increment(pioneerBonusCredits) }
+            : {}),
           updatedAt: createdAt,
         },
         { merge: true }
@@ -232,6 +270,7 @@ export async function createOffer(
     return {
       ok: true,
       offer: serializeOfferDoc(docRef.id, offerRecord),
+      ...(pioneerBonusCredits > 0 ? { pioneerBonusCredits } : {}),
     };
   } catch (error) {
     console.error('[actions/offers] createOffer erro:', error);
