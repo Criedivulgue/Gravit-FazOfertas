@@ -135,13 +135,35 @@ export function SmartOfferSearchBar({
     setError(null);
     try {
       const idToken = effectiveWithAi ? ((await getIdToken()) ?? undefined) : undefined;
-      const data = await searchHybridOffers({
-        query: nextQuery.trim(),
-        citySlug: nextCitySlug,
-        categoryId: nextChipId ?? undefined,
-        useAi: effectiveWithAi,
-        idToken,
+      const response = await fetch('/api/search', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
+        body: JSON.stringify({
+          query: nextQuery.trim(),
+          citySlug: nextCitySlug,
+          categoryId: nextChipId ?? '',
+          useAi: effectiveWithAi,
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = (await response.json()) as {
+        internalOffers: SerializedOffer[];
+        externalOffers: ExternalOffer[];
+        externalHasMore?: boolean;
+        externalNextOffset?: number;
+        externalQueryUsed?: string;
+        assistantTip?: string | null;
+        usedAi?: boolean;
+        aiStatus: HybridSearchAiStatus;
+        aiQuota?: SerializedAiQuota | null;
+      };
 
       if (data.aiQuota) {
         setAiQuota(data.aiQuota);
@@ -152,14 +174,14 @@ export function SmartOfferSearchBar({
       }
 
       onResults({
-        internalOffers: data.internalOffers,
-        externalOffers: data.externalOffers,
-        externalHasMore: data.externalHasMore,
-        externalNextOffset: data.externalNextOffset,
-        externalQueryUsed: data.externalQueryUsed,
+        internalOffers: data.internalOffers ?? [],
+        externalOffers: data.externalOffers ?? [],
+        externalHasMore: Boolean(data.externalHasMore),
+        externalNextOffset: data.externalNextOffset ?? 0,
+        externalQueryUsed: data.externalQueryUsed ?? nextQuery.trim(),
         externalCategoryId: nextChipId ?? '',
         assistantTip: data.assistantTip ?? null,
-        usedAi: data.usedAi,
+        usedAi: Boolean(data.usedAi),
         isFiltered: Boolean(nextQuery.trim() || nextCitySlug || nextChipId),
         activeCitySlug: nextCitySlug,
       });
@@ -220,14 +242,14 @@ export function SmartOfferSearchBar({
                     }
                   }}
                   placeholder="O que você procura? (ex: celular, presente até 100 reais...)"
-                  className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] py-2.5 pl-9 pr-24 text-sm text-zinc-900 outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100"
+                  className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] py-2.5 pl-9 pr-36 text-sm text-zinc-900 outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100"
                 />
                 {query ? (
                   <button
                     type="button"
                     aria-label="Limpar busca"
                     onClick={handleClearAll}
-                    className="absolute right-[72px] rounded p-1 text-zinc-400 hover:text-zinc-600"
+                    className="absolute right-[126px] rounded p-1 text-zinc-400 hover:text-zinc-600"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -244,7 +266,7 @@ export function SmartOfferSearchBar({
                   ) : (
                     <Search className="h-3.5 w-3.5" />
                   )}
-                  Buscar
+                  Buscar Ofertas
                 </button>
               </div>
 

@@ -38,9 +38,14 @@ export async function POST(request: NextRequest) {
       offers: result.internalOffers,
       internalOffers: result.internalOffers,
       externalOffers: result.externalOffers,
+      externalHasMore: result.externalHasMore,
+      externalNextOffset: result.externalNextOffset,
+      externalQueryUsed: result.externalQueryUsed,
+      usedAi: result.usedAi,
       usedAI: result.usedAi,
       aiStatus: result.aiStatus,
       aiQuota: result.aiQuota ?? null,
+      assistantTip: result.assistantTip ?? null,
       aiExplanation: result.assistantTip ?? null,
     });
   } catch (error) {
