@@ -63,8 +63,7 @@ export default function ComoFuncionaPage() {
             Como funciona o FazOfertas
           </h1>
           <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-            Simples, direto e feito para comerciantes de todo o Brasil venderem
-            todos os dias pelo WhatsApp.
+            Simples, direto e feito para comerciantes de todo o Brasil venderem seus próprios produtos ou milhares do MercadoLivre ganhando comissões de até 20%, sem investir, sem estoque e sem se preocupar com envios.
           </p>
         </div>
 
