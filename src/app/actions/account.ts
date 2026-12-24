@@ -327,3 +327,20 @@ export async function updateAffiliateSettings(
     };
   }
 }
+
+export async function checkEmailHasGoogleOnly(
+  rawEmail: string
+): Promise<boolean> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!email || !email.includes('@')) return false;
+
+  try {
+    const userRecord = await adminAuth.getUserByEmail(email);
+    const providers = userRecord.providerData.map((p) => p.providerId);
+    return (
+      providers.includes('google.com') && !providers.includes('password')
+    );
+  } catch {
+    return false;
+  }
+}
