@@ -106,24 +106,15 @@ export default function ComoFuncionaPage() {
                 Novidade para Assinantes
               </span>
               <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                Seja um Afiliado Mercado Livre + FazOfertas
+                Seja um Afiliado Mercado Livre + FazOfertas (Opcional)
               </h2>
               <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                Além de divulgar suas ofertas locais, você pode conectar seus
-                códigos de Afiliado do Mercado Livre em{' '}
-                <strong>Minha Conta</strong> e ganhar sua própria vitrine (
-                <code>/a/sualoja</code>). Todos os produtos automáticos do
-                Mercado Livre lá dentro usarão o <strong>seu código</strong>{' '}
-                para gerar comissões direto para você.
+                Opcionalmente, você pode afiliar-se e vender automaticamente
+                milhares de produtos do Mercado Livre com o{' '}
+                <strong>seu código</strong> em sua própria vitrine (
+                <code>/a/sualoja</code>). Você verá essa opção destacada na
+                página da sua conta após entrar.
               </p>
-              <div className="pt-1">
-                <Link
-                  href="/account/afiliado"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFE600] px-4 py-2 text-xs font-bold text-zinc-900 shadow-xs transition hover:brightness-95"
-                >
-                  Ativar Minha Vitrine de Afiliado
-                </Link>
-              </div>
             </div>
           </div>
         </div>
