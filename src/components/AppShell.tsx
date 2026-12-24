@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Coins,
   Download,
   Flame,
   Home,
   MapPin,
   Moon,
-  Sparkles,
   Sun,
   User as UserIcon,
 } from 'lucide-react';
@@ -203,7 +203,7 @@ export function AppShell({
                 : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
             )}
           >
-            <Sparkles className="h-5 w-5" />
+            <Coins className="h-5 w-5" />
             <span>Afilie-se</span>
           </Link>
 

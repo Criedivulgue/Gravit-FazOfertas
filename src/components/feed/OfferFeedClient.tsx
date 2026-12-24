@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MapPin, PlusSquare, Sparkles } from 'lucide-react';
+import { Coins, MapPin, PlusSquare, Sparkles } from 'lucide-react';
 import { MercadoLivreSection } from '@/components/feed/MercadoLivreSection';
 import { OfferCard } from '@/components/feed/OfferCard';
 import { SmartOfferSearchBar } from '@/components/feed/SmartSearchBar';
@@ -193,9 +193,10 @@ export function OfferFeedClient({
             </Link>
             <Link
               href="/como-funciona"
-              className="rounded-xl border border-[#DBDBDB] px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-900"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-3.5 py-2 text-xs font-extrabold tracking-wide text-zinc-950 shadow-sm transition hover:brightness-95"
             >
-              Afilie-se
+              <Coins className="h-3.5 w-3.5" />
+              AFILIE-SE
             </Link>
           </div>
         </div>
