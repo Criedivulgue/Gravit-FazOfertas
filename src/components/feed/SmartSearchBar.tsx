@@ -242,14 +242,14 @@ export function SmartOfferSearchBar({
                     }
                   }}
                   placeholder="O que você procura? (ex: celular, presente até 100 reais...)"
-                  className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] py-2.5 pl-9 pr-36 text-sm text-zinc-900 outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100"
+                  className="w-full rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] py-2.5 pl-9 pr-40 text-sm text-zinc-900 outline-none focus:border-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-100"
                 />
                 {query ? (
                   <button
                     type="button"
                     aria-label="Limpar busca"
                     onClick={handleClearAll}
-                    className="absolute right-[126px] rounded p-1 text-zinc-400 hover:text-zinc-600"
+                    className="absolute right-[142px] rounded p-1 text-zinc-400 hover:text-zinc-600"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
