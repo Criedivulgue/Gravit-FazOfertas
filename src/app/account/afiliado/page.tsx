@@ -121,7 +121,7 @@ export default function AccountAffiliatePage() {
     : '';
   const whatsappShareHref = myStoreUrl
     ? `https://wa.me/?text=${encodeURIComponent(
-        `🔥 Confira minha vitrine de ofertas no FazOfertas + Mercado Livre:\n👉 ${myStoreUrl}`
+        `Confira minha vitrine de ofertas no FazOfertas + Mercado Livre:\n${myStoreUrl}`
       )}`
     : '';
 

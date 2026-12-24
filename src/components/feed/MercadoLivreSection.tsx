@@ -68,7 +68,7 @@ export function MercadoLivreSection({
             affiliateTag
           );
           const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(
-            `🔥 ${offer.title}\n👉 Confira no Mercado Livre: ${targetPermalink}`
+            `*${offer.title}*\nConfira no Mercado Livre: ${targetPermalink}`
           )}`;
 
           return (

@@ -54,7 +54,7 @@ export function buildOfferWhatsappShareHref(
         }`
       : `Por *${formatBRL(offer.price)}*`;
 
-  const message = `🔥 *${offer.title}*\n💰 ${priceLine}\n📍 ${offer.city}/${offer.state}\n👉 Confira no FazOfertas: ${offerUrl}`;
+  const message = `*${offer.title}*\n${priceLine}\n${offer.city}/${offer.state}\nConfira no FazOfertas: ${offerUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
