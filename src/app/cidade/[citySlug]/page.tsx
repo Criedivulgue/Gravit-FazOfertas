@@ -47,13 +47,13 @@ export async function generateMetadata({
       url: canonicalUrl,
       type: 'website',
       locale: 'pt_BR',
-      images: [{ url: '/icons/icon-512.png', width: 512, height: 512, alt: `Ofertas em ${city}/${uf}` }],
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: `Ofertas em ${city}/${uf}` }],
     },
     twitter: {
       card: 'summary_large_image',
       title: `Ofertas em ${city} - ${uf} | FazOfertas`,
       description: `Promoções locais em ${city}/${uf} atualizadas diariamente.`,
-      images: ['/icons/icon-512.png'],
+      images: ['/og-image.png'],
     },
   };
 }
