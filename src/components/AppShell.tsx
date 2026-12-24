@@ -204,7 +204,7 @@ export function AppShell({
             )}
           >
             <Sparkles className="h-5 w-5" />
-            <span>Entenda</span>
+            <span>Afilie-se</span>
           </Link>
 
           <Link

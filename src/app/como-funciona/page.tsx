@@ -6,6 +6,8 @@ import {
   MapPin,
   PlusSquare,
   ShieldAlert,
+  ShoppingBag,
+  Sparkles,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -14,7 +16,7 @@ import { getAppBaseUrl } from '@/lib/utils';
 export const metadata: Metadata = {
   title: 'Como Funciona',
   description:
-    'Entenda em 4 passos simples como anunciar até 10 ofertas locais na sua cidade por R$ 30,00/mês no FazOfertas.',
+    'Entenda como anunciar até 10 ofertas locais na sua cidade por R$ 30,00/mês e como ter sua vitrine de Afiliado Mercado Livre no FazOfertas.',
   alternates: {
     canonical: `${getAppBaseUrl()}/como-funciona`,
   },
@@ -91,6 +93,39 @@ export default function ComoFuncionaPage() {
               </div>
             );
           })}
+        </div>
+
+        <div className="rounded-2xl border border-[#FFE600]/60 bg-[#FFE600]/10 p-5 shadow-sm dark:bg-[#FFE600]/10">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-0.5 text-[10px] font-bold text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300">
+                <Sparkles className="h-3 w-3" />
+                Novidade para Assinantes
+              </span>
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                Seja um Afiliado Mercado Livre + FazOfertas
+              </h2>
+              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                Além de divulgar suas ofertas locais, você pode conectar seus
+                códigos de Afiliado do Mercado Livre em{' '}
+                <strong>Minha Conta</strong> e ganhar sua própria vitrine (
+                <code>/a/sualoja</code>). Todos os produtos automáticos do
+                Mercado Livre lá dentro usarão o <strong>seu código</strong>{' '}
+                para gerar comissões direto para você.
+              </p>
+              <div className="pt-1">
+                <Link
+                  href="/account/afiliado"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFE600] px-4 py-2 text-xs font-bold text-zinc-900 shadow-xs transition hover:brightness-95"
+                >
+                  Ativar Minha Vitrine de Afiliado
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="rounded-2xl border border-[#DBDBDB] bg-white p-5 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">

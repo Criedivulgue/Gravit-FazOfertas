@@ -195,7 +195,7 @@ export function OfferFeedClient({
               href="/como-funciona"
               className="rounded-xl border border-[#DBDBDB] px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[#262626] dark:text-zinc-200 dark:hover:bg-zinc-900"
             >
-              Como funciona
+              Afilie-se
             </Link>
           </div>
         </div>
