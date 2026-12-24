@@ -224,16 +224,38 @@ export function OfferFeedClient({
             </div>
           </section>
         ) : showLocalSection && activeViewTab === 'cidade' ? (
-          <div className="mx-3 rounded-2xl border border-dashed border-[#DBDBDB] bg-white p-6 text-center dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
-            <MapPin className="mx-auto mb-2 h-6 w-6 text-[#E1306C]" />
-            <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+          <div className="mx-3 rounded-3xl border border-dashed border-[#E1306C]/40 bg-white px-6 py-10 text-center shadow-sm dark:bg-zinc-950 sm:mx-0">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-ig-gradient text-white shadow-md">
+              <MapPin className="h-7 w-7" />
+            </div>
+            <h3 className="text-lg font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-xl">
               {activeCity
-                ? `Nenhuma oferta local publicada em ${activeCity.city}/${activeCity.uf} ainda`
+                ? `Nenhuma oferta local em ${activeCity.city}/${activeCity.uf} ainda`
                 : 'Nenhuma oferta local publicada ainda'}
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+              Seja o <strong>primeiro lojista</strong> a publicar aqui e ganhe{' '}
+              <span className="font-bold text-[#E1306C]">
+                10 Créditos IA grátis
+              </span>{' '}
+              para pesquisas avançadas, além de aparecer no topo da sua cidade!
             </p>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              Seja o primeiro lojista a publicar aqui, e ganhe 10 Créditos IA para pesquisas avançadas.
-            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <Link
+                href="/account?new=1"
+                className="inline-flex items-center gap-2 rounded-xl bg-ig-gradient px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
+              >
+                <PlusSquare className="h-4 w-4" />
+                Publicar Primeira Oferta
+              </Link>
+              <Link
+                href="/como-funciona"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-2.5 text-sm font-extrabold text-zinc-950 shadow-sm transition hover:brightness-95"
+              >
+                <Coins className="h-4 w-4" />
+                AFILIE-SE
+              </Link>
+            </div>
           </div>
         ) : null}
 
