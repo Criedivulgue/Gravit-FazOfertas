@@ -33,14 +33,14 @@ export const metadata: Metadata = {
     title: 'FazOfertas — Ofertas Locais em Todo o Brasil',
     description:
       'Descubra promoções e ofertas locais na sua cidade em um feed rápido e direto pelo WhatsApp.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'FazOfertas — Ofertas Locais + Mercado Livre' }],
+    images: [{ url: '/icons/icon-512.png', width: 512, height: 512, alt: 'FazOfertas' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'FazOfertas — Ofertas Locais em Todo o Brasil',
     description:
       'Descubra promoções e ofertas locais na sua cidade em um feed rápido e direto pelo WhatsApp.',
-    images: ['/og-image.png'],
+    images: ['/icons/icon-512.png'],
   },
   icons: {
     icon: [
