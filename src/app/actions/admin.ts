@@ -347,11 +347,20 @@ export async function getAdminDashboardData(
     }
 
     const mlClicksData = (mlClicksSnap.data() as Record<string, unknown> | undefined) ?? {};
-    const dailyMap = (mlClicksData.daily as Record<string, unknown> | undefined) ?? {};
+    const dailyMap: Record<string, number> = {};
+    const nestedDaily = (mlClicksData.daily as Record<string, unknown> | undefined) ?? {};
+    for (const [k, v] of Object.entries(nestedDaily)) {
+      dailyMap[k] = (dailyMap[k] ?? 0) + Number(v ?? 0);
+    }
+    for (const [k, v] of Object.entries(mlClicksData)) {
+      if (k.startsWith('daily.')) {
+        const dayKey = k.slice(6);
+        dailyMap[dayKey] = (dailyMap[dayKey] ?? 0) + Number(v ?? 0);
+      }
+    }
     let last7Days = 0;
     let monthClicks = 0;
-    for (const [dayKey, rawCount] of Object.entries(dailyMap)) {
-      const count = Number(rawCount ?? 0);
+    for (const [dayKey, count] of Object.entries(dailyMap)) {
       if (!Number.isFinite(count) || count <= 0) continue;
       if (last7Keys.has(dayKey)) last7Days += count;
       if (dayKey.startsWith(monthPrefix)) monthClicks += count;

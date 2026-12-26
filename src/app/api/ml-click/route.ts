@@ -37,7 +37,9 @@ export async function POST(request: NextRequest) {
         .set(
           {
             totalClicks: FieldValue.increment(1),
-            [`daily.${dateKey}`]: FieldValue.increment(1),
+            daily: {
+              [dateKey]: FieldValue.increment(1),
+            },
             updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true }
