@@ -67,6 +67,30 @@ export default function ComoFuncionaPage() {
           </p>
         </div>
 
+        <div className="rounded-2xl border border-[#FFE600]/60 bg-[#FFE600]/10 p-5 shadow-sm dark:bg-[#FFE600]/10">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-0.5 text-[10px] font-bold text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300">
+                <Sparkles className="h-3 w-3" />
+                Novidade para Assinantes
+              </span>
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                Seja um Afiliado Mercado Livre + FazOfertas
+              </h2>
+              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                Ao registrar-se você pode afiliar-se e vender automaticamente
+                milhares de produtos do Mercado Livre com o{' '}
+                <strong>seu código</strong> em sua própria vitrine (
+                <code>/a/sualoja</code>). Você verá essa opção destacada na
+                página da sua conta após entrar.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div className="space-y-3">
           {STEPS.map((step) => {
             const Icon = step.icon;
@@ -92,30 +116,6 @@ export default function ComoFuncionaPage() {
               </div>
             );
           })}
-        </div>
-
-        <div className="rounded-2xl border border-[#FFE600]/60 bg-[#FFE600]/10 p-5 shadow-sm dark:bg-[#FFE600]/10">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
-            <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-0.5 text-[10px] font-bold text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300">
-                <Sparkles className="h-3 w-3" />
-                Novidade para Assinantes
-              </span>
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                Seja um Afiliado Mercado Livre + FazOfertas (Opcional)
-              </h2>
-              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                Opcionalmente, você pode afiliar-se e vender automaticamente
-                milhares de produtos do Mercado Livre com o{' '}
-                <strong>seu código</strong> em sua própria vitrine (
-                <code>/a/sualoja</code>). Você verá essa opção destacada na
-                página da sua conta após entrar.
-              </p>
-            </div>
-          </div>
         </div>
 
         <div className="rounded-2xl border border-[#DBDBDB] bg-white p-5 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">
