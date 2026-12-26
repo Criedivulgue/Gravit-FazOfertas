@@ -94,6 +94,8 @@ export interface AdminDashboardResult {
   mlClicks: {
     total: number;
     today: number;
+    last7Days: number;
+    month: number;
     recent: AdminMlClickRow[];
   };
   users: AdminUserRow[];
@@ -329,8 +331,29 @@ export async function getAdminDashboardData(
       month: '2-digit',
       day: '2-digit',
     }).format(new Date(nowMs));
+    const monthPrefix = todayKey.slice(0, 7); // YYYY-MM
+    const last7Keys = new Set<string>();
+    for (let i = 0; i < 7; i++) {
+      last7Keys.add(
+        new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Sao_Paulo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(new Date(nowMs - i * 24 * 60 * 60 * 1000))
+      );
+    }
+
     const mlClicksData = (mlClicksSnap.data() as Record<string, unknown> | undefined) ?? {};
     const dailyMap = (mlClicksData.daily as Record<string, unknown> | undefined) ?? {};
+    let last7Days = 0;
+    let monthClicks = 0;
+    for (const [dayKey, rawCount] of Object.entries(dailyMap)) {
+      const count = Number(rawCount ?? 0);
+      if (!Number.isFinite(count) || count <= 0) continue;
+      if (last7Keys.has(dayKey)) last7Days += count;
+      if (dayKey.startsWith(monthPrefix)) monthClicks += count;
+    }
     const recentMlClicks: AdminMlClickRow[] = mlClickLogsSnap.docs.map((docSnap) => {
       const d = docSnap.data() as Record<string, unknown>;
       return {
@@ -359,6 +382,8 @@ export async function getAdminDashboardData(
       mlClicks: {
         total: Number(mlClicksData.totalClicks ?? 0),
         today: Number(dailyMap[todayKey] ?? 0),
+        last7Days,
+        month: monthClicks,
         recent: recentMlClicks,
       },
       users,

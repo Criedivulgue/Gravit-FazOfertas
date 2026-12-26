@@ -95,8 +95,10 @@ export default function SuperAdminPage() {
   const [mlClicks, setMlClicks] = useState<{
     total: number;
     today: number;
+    last7Days: number;
+    month: number;
     recent: AdminMlClickRow[];
-  }>({ total: 0, today: 0, recent: [] });
+  }>({ total: 0, today: 0, last7Days: 0, month: 0, recent: [] });
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [messages, setMessages] = useState<SerializedAdminMessage[]>([]);
@@ -456,8 +458,10 @@ export default function SuperAdminPage() {
                     Cliques Mercado Livre (FazOfertas)
                   </h2>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Total acumulado: <strong>{mlClicks.total}</strong> • Hoje:{' '}
-                    <strong>{mlClicks.today}</strong>
+                    Hoje: <strong>{mlClicks.today}</strong> • Últimos 7 dias:{' '}
+                    <strong>{mlClicks.last7Days}</strong> • Mês:{' '}
+                    <strong>{mlClicks.month}</strong> • Total:{' '}
+                    <strong>{mlClicks.total}</strong>
                   </p>
                 </div>
               </div>
