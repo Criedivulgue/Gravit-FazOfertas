@@ -91,6 +91,7 @@ export interface AdminMlClickRow {
 export interface AdminDashboardResult {
   ok: true;
   kpis: AdminDashboardKpis;
+  promoBannerEnabled: boolean;
   mlClicks: {
     total: number;
     today: number;
@@ -164,7 +165,7 @@ export async function getAdminDashboardData(
       1
     ).getTime();
 
-    const [usersSnap, paymentsSnap, activeOffersSnap, messagesSnap, mlOffersSnap, mlClicksSnap, mlClickLogsSnap] =
+    const [usersSnap, paymentsSnap, activeOffersSnap, messagesSnap, mlOffersSnap, mlClicksSnap, mlClickLogsSnap, bannerSnap] =
       await Promise.all([
         adminDb.collection('users').limit(500).get(),
         adminDb
@@ -192,6 +193,7 @@ export async function getAdminDashboardData(
           .orderBy('createdAt', 'desc')
           .limit(15)
           .get(),
+        adminDb.collection('config').doc('siteBanner').get(),
       ]);
 
     const activeOffersByOwner = new Map<string, number>();
@@ -379,6 +381,7 @@ export async function getAdminDashboardData(
         noneCount,
         totalActiveOffers,
       },
+      promoBannerEnabled: Boolean(bannerSnap.data()?.enabled),
       mlClicks: {
         total: Number(mlClicksData.totalClicks ?? 0),
         today: Number(dailyMap[todayKey] ?? 0),
@@ -622,6 +625,42 @@ export async function deleteCuratedMlOffer(
     return {
       ok: false,
       error: 'Não foi possível excluir a oferta.',
+    };
+  }
+}
+
+export async function togglePromoBanner(
+  idToken: string,
+  enabled: boolean
+): Promise<{ ok: true; enabled: boolean } | AdminActionError> {
+  const adminToken = await verifySuperAdminToken(idToken);
+  if (!adminToken) {
+    return {
+      ok: false,
+      error: 'Acesso restrito ao Super Administrador.',
+    };
+  }
+
+  try {
+    await adminDb
+      .collection('config')
+      .doc('siteBanner')
+      .set(
+        {
+          enabled,
+          updatedBy: adminToken.email || 'fazofertas@gmail.com',
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+
+    revalidatePath('/');
+    return { ok: true, enabled };
+  } catch (error) {
+    console.error('[actions/admin] togglePromoBanner erro:', error);
+    return {
+      ok: false,
+      error: 'Não foi possível atualizar a tarja.',
     };
   }
 }

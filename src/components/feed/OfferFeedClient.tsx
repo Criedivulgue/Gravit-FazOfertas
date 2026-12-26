@@ -19,6 +19,7 @@ interface OfferFeedClientProps {
   initialExternalNextOffset?: number;
   initialCity?: GeographicCity | null;
   affiliateTag?: string;
+  showPromoBanner?: boolean;
 }
 
 export function OfferFeedClient({
@@ -28,6 +29,7 @@ export function OfferFeedClient({
   initialExternalNextOffset = 0,
   initialCity = null,
   affiliateTag,
+  showPromoBanner = false,
 }: OfferFeedClientProps) {
   const [internalOffers, setInternalOffers] = useState<SerializedOffer[]>(
     initialInternalOffers
@@ -200,6 +202,20 @@ export function OfferFeedClient({
             </Link>
           </div>
         </div>
+
+        {/* Tarja promocional de Afiliação (controlada pelo /admin) */}
+        {showPromoBanner ? (
+          <Link
+            href="/como-funciona"
+            className="mx-3 block overflow-hidden rounded-2xl border border-[#DBDBDB] shadow-sm transition hover:opacity-95 dark:border-[#262626] sm:mx-0"
+          >
+            <img
+              src="/tarja.jpg"
+              alt="Seja um Afiliado FazOfertas"
+              className="h-auto w-full object-cover"
+            />
+          </Link>
+        ) : null}
 
         {/* BLOCO 1 (TOPO — PRIORIDADE SOBERANA): OFERTAS LOCAIS DA CASA */}
         {showLocalSection && internalOffers.length > 0 ? (

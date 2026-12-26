@@ -26,6 +26,7 @@ import {
   deleteCuratedMlOffer,
   getAdminDashboardData,
   sendAdminMessage,
+  togglePromoBanner,
   type AdminCuratedMlOffer,
   type AdminDashboardKpis,
   type AdminMlClickRow,
@@ -92,6 +93,8 @@ export default function SuperAdminPage() {
   );
 
   const [kpis, setKpis] = useState<AdminDashboardKpis | null>(null);
+  const [promoBannerEnabled, setPromoBannerEnabled] = useState(false);
+  const [togglingBanner, setTogglingBanner] = useState(false);
   const [mlClicks, setMlClicks] = useState<{
     total: number;
     today: number;
@@ -144,6 +147,7 @@ export default function SuperAdminPage() {
     } else {
       setForbidden(null);
       setKpis(res.kpis);
+      setPromoBannerEnabled(res.promoBannerEnabled);
       setMlClicks(res.mlClicks);
       setUsers(res.users);
       setPayments(res.payments);
@@ -448,6 +452,50 @@ export default function SuperAdminPage() {
                 </span>
               </div>
             </div>
+
+            {/* Tarja de Afiliação na Home */}
+            <section className="flex items-center justify-between gap-3 rounded-2xl border border-[#DBDBDB] bg-white p-4 dark:border-[#262626] dark:bg-zinc-950">
+              <div>
+                <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                  Tarja de Afiliação na Home (tarja.jpg)
+                </h2>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {promoBannerEnabled
+                    ? 'Visível na página inicial levando para /como-funciona'
+                    : 'Oculta na página inicial'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={togglingBanner}
+                onClick={() => {
+                  void (async () => {
+                    const token = await getIdToken();
+                    if (!token) return;
+                    setTogglingBanner(true);
+                    const res = await togglePromoBanner(
+                      token,
+                      !promoBannerEnabled
+                    );
+                    if (res.ok) {
+                      setPromoBannerEnabled(res.enabled);
+                    }
+                    setTogglingBanner(false);
+                  })();
+                }}
+                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition disabled:opacity-60 ${
+                  promoBannerEnabled
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'border border-[#DBDBDB] bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
+                }`}
+              >
+                {togglingBanner
+                  ? 'Salvando...'
+                  : promoBannerEnabled
+                    ? 'Ativa (Desativar)'
+                    : 'Desativada (Ativar)'}
+              </button>
+            </section>
 
             {/* Cliques Mercado Livre (Contador interno em tempo real) */}
             <section className="rounded-2xl border border-[#FFE600]/50 bg-white p-4 dark:bg-zinc-950">
