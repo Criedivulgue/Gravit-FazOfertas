@@ -42,6 +42,38 @@ function resolveOfferPermalink(rawUrl: string, affiliateTag?: string): string {
   }
 }
 
+function extractMattWord(targetUrl: string): string {
+  try {
+    return new URL(targetUrl).searchParams.get('matt_word') || '';
+  } catch {
+    return '';
+  }
+}
+
+function trackMlClick(offer: ExternalOffer, targetPermalink: string): void {
+  if (typeof window === 'undefined') return;
+  const payload = JSON.stringify({
+    offerId: offer.id,
+    title: offer.title.slice(0, 160),
+    isCurated: Boolean(offer.isCurated),
+    mattWord: extractMattWord(targetPermalink),
+  });
+
+  if (navigator.sendBeacon) {
+    const blob = new Blob([payload], { type: 'application/json' });
+    if (navigator.sendBeacon('/api/ml-click', blob)) {
+      return;
+    }
+  }
+
+  void fetch('/api/ml-click', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: payload,
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 export function MercadoLivreSection({
   offers,
   hasMore = false,
@@ -176,6 +208,7 @@ export function MercadoLivreSection({
                     href={targetPermalink}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackMlClick(offer, targetPermalink)}
                     className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FFE600] px-5 py-2.5 text-sm font-bold text-zinc-900 shadow-xs transition hover:brightness-95"
                   >
                     Ver

@@ -79,9 +79,23 @@ export interface AdminCuratedMlOffer {
   createdAtMs: number;
 }
 
+export interface AdminMlClickRow {
+  id: string;
+  offerId: string;
+  title: string;
+  isCurated: boolean;
+  mattWord: string;
+  createdAtMs: number;
+}
+
 export interface AdminDashboardResult {
   ok: true;
   kpis: AdminDashboardKpis;
+  mlClicks: {
+    total: number;
+    today: number;
+    recent: AdminMlClickRow[];
+  };
   users: AdminUserRow[];
   payments: AdminPaymentRow[];
   messages: SerializedAdminMessage[];
@@ -148,7 +162,7 @@ export async function getAdminDashboardData(
       1
     ).getTime();
 
-    const [usersSnap, paymentsSnap, activeOffersSnap, messagesSnap, mlOffersSnap] =
+    const [usersSnap, paymentsSnap, activeOffersSnap, messagesSnap, mlOffersSnap, mlClicksSnap, mlClickLogsSnap] =
       await Promise.all([
         adminDb.collection('users').limit(500).get(),
         adminDb
@@ -169,6 +183,12 @@ export async function getAdminDashboardData(
           .collection('curated_ml_offers')
           .orderBy('createdAt', 'desc')
           .limit(50)
+          .get(),
+        adminDb.collection('analytics').doc('mlClicks').get(),
+        adminDb
+          .collection('mlClickLogs')
+          .orderBy('createdAt', 'desc')
+          .limit(15)
           .get(),
       ]);
 
@@ -303,6 +323,26 @@ export async function getAdminDashboardData(
       }
     );
 
+    const todayKey = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(nowMs));
+    const mlClicksData = (mlClicksSnap.data() as Record<string, unknown> | undefined) ?? {};
+    const dailyMap = (mlClicksData.daily as Record<string, unknown> | undefined) ?? {};
+    const recentMlClicks: AdminMlClickRow[] = mlClickLogsSnap.docs.map((docSnap) => {
+      const d = docSnap.data() as Record<string, unknown>;
+      return {
+        id: docSnap.id,
+        offerId: String(d.offerId ?? ''),
+        title: String(d.title ?? 'Oferta ML'),
+        isCurated: Boolean(d.isCurated),
+        mattWord: String(d.mattWord ?? 'padrao'),
+        createdAtMs: timestampToMs(d.createdAt),
+      };
+    });
+
     return {
       ok: true,
       kpis: {
@@ -315,6 +355,11 @@ export async function getAdminDashboardData(
         blockedCount,
         noneCount,
         totalActiveOffers,
+      },
+      mlClicks: {
+        total: Number(mlClicksData.totalClicks ?? 0),
+        today: Number(dailyMap[todayKey] ?? 0),
+        recent: recentMlClicks,
       },
       users,
       payments,
