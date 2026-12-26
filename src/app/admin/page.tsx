@@ -28,6 +28,7 @@ import {
   sendAdminMessage,
   type AdminCuratedMlOffer,
   type AdminDashboardKpis,
+  type AdminMlClickRow,
   type AdminPaymentRow,
   type AdminUserRow,
 } from '@/app/actions/admin';
@@ -91,6 +92,11 @@ export default function SuperAdminPage() {
   );
 
   const [kpis, setKpis] = useState<AdminDashboardKpis | null>(null);
+  const [mlClicks, setMlClicks] = useState<{
+    total: number;
+    today: number;
+    recent: AdminMlClickRow[];
+  }>({ total: 0, today: 0, recent: [] });
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [messages, setMessages] = useState<SerializedAdminMessage[]>([]);
@@ -136,6 +142,7 @@ export default function SuperAdminPage() {
     } else {
       setForbidden(null);
       setKpis(res.kpis);
+      setMlClicks(res.mlClicks);
       setUsers(res.users);
       setPayments(res.payments);
       setMessages(res.messages);
@@ -439,6 +446,44 @@ export default function SuperAdminPage() {
                 </span>
               </div>
             </div>
+
+            {/* Cliques Mercado Livre (Contador interno em tempo real) */}
+            <section className="rounded-2xl border border-[#FFE600]/50 bg-white p-4 dark:bg-zinc-950">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                    <ShoppingBag className="h-4 w-4 text-[#FFE600]" />
+                    Cliques Mercado Livre (FazOfertas)
+                  </h2>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Total acumulado: <strong>{mlClicks.total}</strong> • Hoje:{' '}
+                    <strong>{mlClicks.today}</strong>
+                  </p>
+                </div>
+              </div>
+
+              {mlClicks.recent.length > 0 ? (
+                <div className="mt-3 space-y-1.5">
+                  {mlClicks.recent.slice(0, 6).map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-[11px] dark:border-[#262626] dark:bg-zinc-900"
+                    >
+                      <span className="truncate font-medium text-zinc-800 dark:text-zinc-200">
+                        {c.title}
+                      </span>
+                      <span className="shrink-0 text-zinc-500">
+                        {c.mattWord} • {formatDateTimePtBR(c.createdAtMs)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-xs text-zinc-400">
+                  Nenhum clique registrado ainda após esta atualização.
+                </p>
+              )}
+            </section>
 
             {/* Lista de Usuários */}
             <section className="rounded-2xl border border-[#DBDBDB] bg-white p-4 dark:border-[#262626] dark:bg-zinc-950">
