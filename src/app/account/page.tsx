@@ -227,30 +227,50 @@ function AccountContent() {
         </div>
       ) : null}
 
-      {/* Botão destaque: Seja um Afiliado Mercado Livre + FazOfertas */}
-      <Link
-        href="/account/afiliado"
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#FFE600]/60 bg-[#FFE600]/15 p-4 text-xs transition hover:bg-[#FFE600]/25 dark:bg-[#FFE600]/10"
-      >
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
-            <ShoppingBag className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="font-bold text-zinc-900 dark:text-zinc-50">
-              SEJA UM AFILIADO MERCADO LIVRE + FAZOFERTAS
-            </p>
-            <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
-              {profile.affiliateSlug
-                ? `Vitrine ativa: /a/${profile.affiliateSlug} (usando seu código ML)`
-                : 'Tenha sua vitrine própria com produtos do ML e ganhe comissões'}
-            </p>
-          </div>
+      {/* Destaque puro: Vitrine própria do usuário */}
+      <div className="px-1 py-1">
+        <p className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
+          Sua Vitrine Própria do MercadoLivre + Ofertas Locais
+        </p>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-xs text-zinc-600 dark:text-zinc-300">
+            Endereço de Sua Loja:{' '}
+            {profile.affiliateSlug ? (
+              <Link
+                href={`/a/${profile.affiliateSlug}`}
+                className="font-semibold text-[#E1306C] underline"
+              >
+                /a/{profile.affiliateSlug}
+              </Link>
+            ) : (
+              <span className="font-medium text-zinc-500 dark:text-zinc-400">
+                (quando ativa)
+              </span>
+            )}
+          </p>
+          {profile.affiliateSlug ? (
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Confira minha vitrine de ofertas no FazOfertas: https://fazofertas.com.br/a/${profile.affiliateSlug}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Compartilhar minha vitrine no WhatsApp"
+              aria-label="Compartilhar minha vitrine no WhatsApp"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-600 transition hover:bg-emerald-500/25 dark:text-emerald-400"
+            >
+              <MessageCircle className="h-4 w-4" />
+            </a>
+          ) : (
+            <span
+              title="Ative sua vitrine para compartilhar no WhatsApp"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DBDBDB] text-zinc-400 opacity-50 dark:border-[#262626]"
+            >
+              <MessageCircle className="h-4 w-4" />
+            </span>
+          )}
         </div>
-        <span className="shrink-0 rounded-lg bg-[#FFE600] px-3 py-1.5 font-bold text-zinc-900">
-          {profile.affiliateSlug ? 'Gerenciar' : 'Ativar'}
-        </span>
-      </Link>
+      </div>
 
       {/* Atalho exclusivo para Super Administrador */}
       {profile.isSuperAdmin ? (
@@ -278,68 +298,63 @@ function AccountContent() {
       ) : null}
 
       {/* Caixa de mensagens enviadas pelo Super Admin */}
-      {messages.length > 0 ? (
+      {messages.some((m) => !m.isRead) ? (
         <section className="rounded-2xl border border-[#DBDBDB] bg-white p-4 shadow-sm dark:border-[#262626] dark:bg-zinc-950">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-50">
               <Bell className="h-4 w-4 text-[#E1306C]" />
               Mensagens do FazOfertas
             </h2>
-            {messages.some((m) => !m.isRead) ? (
-              <span className="rounded-full bg-[#E1306C] px-2 py-0.5 text-[10px] font-bold text-white">
-                {messages.filter((m) => !m.isRead).length} nova(s)
-              </span>
-            ) : null}
+            <span className="rounded-full bg-[#E1306C] px-2 py-0.5 text-[10px] font-bold text-white">
+              {messages.filter((m) => !m.isRead).length} nova(s)
+            </span>
           </div>
 
           <div className="space-y-2">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`rounded-xl border p-3 text-xs ${
-                  msg.isRead
+            {messages
+              .filter((m) => !m.isRead)
+              .map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`rounded-xl border p-3 text-xs ${msg.isRead
                     ? 'border-[#DBDBDB] bg-[#FAFAFA] dark:border-[#262626] dark:bg-zinc-900'
                     : 'border-[#E1306C]/40 bg-pink-50/50 dark:bg-pink-950/20'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-bold text-zinc-900 dark:text-zinc-50">
-                    {msg.title}
-                  </p>
-                  {!msg.isRead ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void (async () => {
-                          const token = await getIdToken();
-                          if (!token) return;
-                          const res = await markAdminMessageAsRead(
-                            token,
-                            msg.id
-                          );
-                          if (res.ok) {
-                            setMessages((prev) =>
-                              prev.map((item) =>
-                                item.id === msg.id
-                                  ? { ...item, isRead: true }
-                                  : item
-                              )
+                    }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-bold text-zinc-900 dark:text-zinc-50">
+                      {msg.title}
+                    </p>
+                    {!msg.isRead ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void (async () => {
+                            const token = await getIdToken();
+                            if (!token) return;
+                            const res = await markAdminMessageAsRead(
+                              token,
+                              msg.id
                             );
-                          }
-                        })();
-                      }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DBDBDB] bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-[#262626] dark:bg-zinc-950 dark:text-zinc-200"
-                    >
-                      <Check className="h-3 w-3 text-emerald-600" />
-                      Marcar lida
-                    </button>
-                  ) : null}
+                            if (res.ok) {
+                              setMessages((prev) =>
+                                prev.filter((item) => item.id !== msg.id)
+                              );
+                            }
+                          })();
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DBDBDB] bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-[#262626] dark:bg-zinc-950 dark:text-zinc-200"
+                      >
+                        <Check className="h-3 w-3 text-emerald-600" />
+                        Lido / Excluir
+                      </button>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 whitespace-pre-line text-zinc-600 dark:text-zinc-300">
+                    {msg.body}
+                  </p>
                 </div>
-                <p className="mt-1 whitespace-pre-line text-zinc-600 dark:text-zinc-300">
-                  {msg.body}
-                </p>
-              </div>
-            ))}
+              ))}
           </div>
         </section>
       ) : null}
@@ -456,7 +471,7 @@ function AccountContent() {
                           {formatBRL(offer.price)}
                         </span>
                         {offer.originalPrice &&
-                        offer.originalPrice > offer.price ? (
+                          offer.originalPrice > offer.price ? (
                           <span className="text-[10px] text-zinc-400 line-through">
                             De {formatBRL(offer.originalPrice)}
                           </span>

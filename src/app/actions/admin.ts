@@ -5,7 +5,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { verifySuperAdminToken } from '@/lib/auth/super-admin';
 import { computeAiQuotaState } from '@/lib/billing/ai-credits';
-import { adminDb } from '@/lib/firebase/admin-sdk';
+import { adminAuth, adminDb } from '@/lib/firebase/admin-sdk';
 import {
   buildAffiliatePermalink,
   upgradeMlImageUrl,
@@ -670,6 +670,51 @@ export async function togglePromoBanner(
     return {
       ok: false,
       error: 'Não foi possível atualizar a tarja.',
+    };
+  }
+}
+
+export async function deleteUserByAdmin(
+  idToken: string,
+  targetUid: string
+): Promise<{ ok: true } | AdminActionError> {
+  const adminToken = await verifySuperAdminToken(idToken);
+  if (!adminToken) {
+    return {
+      ok: false,
+      error: 'Acesso restrito ao Super Administrador.',
+    };
+  }
+
+  if (!targetUid || targetUid === adminToken.uid) {
+    return {
+      ok: false,
+      error: 'Não é possível excluir a própria conta de Super Administrador.',
+    };
+  }
+
+  try {
+    const offersSnap = await adminDb
+      .collection('offers')
+      .where('ownerUid', '==', targetUid)
+      .get();
+    if (!offersSnap.empty) {
+      const batch = adminDb.batch();
+      for (const doc of offersSnap.docs) {
+        batch.delete(doc.ref);
+      }
+      await batch.commit();
+    }
+
+    await adminDb.collection('users').doc(targetUid).delete();
+    await adminAuth.deleteUser(targetUid).catch(() => {});
+
+    return { ok: true };
+  } catch (error) {
+    console.error('[actions/admin] deleteUserByAdmin erro:', error);
+    return {
+      ok: false,
+      error: 'Não foi possível excluir o usuário.',
     };
   }
 }

@@ -24,6 +24,7 @@ import { AppShell } from '@/components/AppShell';
 import {
   createCuratedMlOffer,
   deleteCuratedMlOffer,
+  deleteUserByAdmin,
   getAdminDashboardData,
   sendAdminMessage,
   togglePromoBanner,
@@ -612,13 +613,40 @@ export default function SuperAdminPage() {
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleOpenDirectMessage(u.uid)}
-                        className="shrink-0 rounded-lg border border-[#DBDBDB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#E1306C] hover:bg-pink-50 dark:border-[#262626] dark:bg-zinc-950"
-                      >
-                        Mensagem
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDirectMessage(u.uid)}
+                          className="rounded-lg border border-[#DBDBDB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#E1306C] hover:bg-pink-50 dark:border-[#262626] dark:bg-zinc-950"
+                        >
+                          Mensagem
+                        </button>
+                        {u.email !== 'fazofertas@gmail.com' ? (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (
+                                !window.confirm(
+                                  `Tem certeza que deseja excluir o usuário "${u.displayName}" (${u.email})? Essa ação não pode ser desfeita.`
+                                )
+                              ) {
+                                return;
+                              }
+                              const token = await getIdToken();
+                              if (!token) return;
+                              const res = await deleteUserByAdmin(token, u.uid);
+                              if (res.ok) {
+                                await loadDashboard();
+                              } else {
+                                window.alert(res.error);
+                              }
+                            }}
+                            className="rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:bg-zinc-950 dark:text-red-400"
+                          >
+                            Excluir
+                          </button>
+                        ) : null}
+                      </div>
                     </div>
                   ))
                 )}

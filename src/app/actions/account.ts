@@ -274,6 +274,22 @@ export async function updateAffiliateSettings(
 ): Promise<{ ok: true } | ActionErrorResult> {
   try {
     const decoded = await adminAuth.verifyIdToken(idToken);
+    const userSnap = await adminDb.collection('users').doc(decoded.uid).get();
+    const userData = userSnap.data() as
+      | { role?: string; subscription?: { status?: string } }
+      | undefined;
+    const subStatus = userData?.subscription?.status;
+    const isAdmin =
+      userData?.role === 'super_admin' ||
+      decoded.email?.toLowerCase() === 'fazofertas@gmail.com';
+    if (!isAdmin && subStatus !== 'active' && subStatus !== 'grace_period') {
+      return {
+        ok: false,
+        error:
+          'Ative seus 30 dias grátis ou sua assinatura para liberar sua vitrine de afiliado.',
+      };
+    }
+
     const parsed = AffiliateSettingsSchema.safeParse(input);
     if (!parsed.success) {
       return {

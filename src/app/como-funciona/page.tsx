@@ -143,6 +143,41 @@ export default function ComoFuncionaPage() {
           })}
         </div>
 
+        <div
+          id="afiliado-ml"
+          className="rounded-2xl border border-[#FFE600]/50 bg-white p-5 shadow-sm dark:bg-zinc-950"
+        >
+          <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+            Como se afiliar no Mercado Livre e pegar seu código
+          </h2>
+          <ol className="mt-2.5 space-y-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+            <li>
+              <strong>1. Cadastre-se no Programa de Afiliados:</strong> acesse{' '}
+              <a
+                href="https://www.mercadolivre.com.br/afiliados"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#E1306C] underline"
+              >
+                mercadolivre.com.br/afiliados
+              </a>{' '}
+              e entre com sua conta do Mercado Livre.
+            </li>
+            <li>
+              <strong>2. Copie seus dois códigos:</strong> no painel de
+              afiliados, gere um link de qualquer produto e abra-o no navegador —
+              na barra de endereços aparecerão{' '}
+              <code>matt_word=...</code> (sua etiqueta) e{' '}
+              <code>matt_tool=...</code> (sua ferramenta).
+            </li>
+            <li>
+              <strong>3. Cole na sua conta FazOfertas:</strong> em{' '}
+              <strong>Minha Conta</strong>, preencha esses dois campos e clique
+              em <strong>Ativar Minha Vitrine de Afiliado</strong>.
+            </li>
+          </ol>
+        </div>
+
         <div className="rounded-2xl border border-[#DBDBDB] bg-white p-5 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">
           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
             Pronto para vender na sua cidade ou como afiliado?
