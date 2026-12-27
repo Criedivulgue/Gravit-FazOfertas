@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   Clock,
+  Coins,
   CreditCard,
   MapPin,
+  PackageX,
   PlusSquare,
   ShieldAlert,
   ShoppingBag,
   Sparkles,
+  Truck,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -25,9 +28,9 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     number: '1',
-    title: 'Crie sua conta e ative seu plano de R$ 30,00/mês',
+    title: 'Crie sua conta e ative seus 30 dias grátis',
     description:
-      'Entre com Google ou E-mail/Senha e ative sua assinatura mensal via PIX ou Cartão no MercadoPago para liberar suas ofertas locais e a opção de Afiliado ML.',
+      'Entre com Google ou E-mail/Senha e libere 30 dias gratuitos sem precisar passar pelo checkout. Depois do período grátis, a assinatura custa apenas R$ 30,00/mês via PIX ou Cartão no MercadoPago.',
     icon: CreditCard,
   },
   {
@@ -57,43 +60,59 @@ export default function ComoFuncionaPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        <div className="rounded-2xl border border-[#DBDBDB] bg-white p-6 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">
+        <div className="rounded-2xl border border-[#FFE600]/60 bg-white p-6 text-center shadow-sm dark:bg-zinc-950">
           <BrandLogo size={48} className="mx-auto mb-3 h-12 w-12 rounded-2xl" />
-          <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
-            Como funciona o FazOfertas
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#FFE600] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-zinc-900">
+            <Sparkles className="h-3 w-3" />
+            O Melhor dos 2 Mundos
+          </span>
+          <h1 className="mt-2 text-xl font-bold text-zinc-900 dark:text-zinc-50">
+            Venda Local + Afiliado Mercado Livre na mesma assinatura
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-            Simples, direto e feito para comerciantes e empreendedores de todo o Brasil{' '}
-            <strong className="text-zinc-700 dark:text-zinc-200">
-              publicarem seus próprios produtos localmente
+          <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+            <strong className="text-zinc-900 dark:text-zinc-100">
+              Venda seus próprios produtos na sua cidade e fature também com milhares de ofertas do Mercado Livre.
             </strong>{' '}
-            e{' '}
-            <strong className="text-zinc-700 dark:text-zinc-200">
-              venderem milhares de produtos do Mercado Livre como afiliado
+            Divulgue até 10 ofertas locais com botão direto para o seu WhatsApp e, na mesma assinatura, ative sua vitrine de{' '}
+            <strong className="text-zinc-900 dark:text-zinc-100">
+              Afiliado Mercado Livre
             </strong>{' '}
-            ganhando comissões de até 20%, sem investir em estoque e sem se preocupar com envios.
+            (<code>/a/sualoja</code>) para ganhar comissões de até 20%,
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#FFE600]/60 bg-[#FFE600]/10 p-5 shadow-sm dark:bg-[#FFE600]/10">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
-              <ShoppingBag className="h-5 w-5" />
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="flex flex-col items-center rounded-2xl border border-[#DBDBDB] bg-white p-3.5 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
+              <Coins className="h-6 w-6" />
             </div>
-            <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-0.5 text-[10px] font-bold text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300">
-                <Sparkles className="h-3 w-3" />
-                Venda Local + Afiliado ML na mesma assinatura
-              </span>
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                Publique na sua cidade e ganhe comissões no Mercado Livre
-              </h2>
-              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                Na mesma assinatura você divulga até 10 ofertas próprias direto para o público da sua cidade (com botão para o seu WhatsApp) e, opcionalmente, ativa o{' '}
-                <strong>Afiliado Mercado Livre + FazOfertas</strong> na sua conta para vender milhares de produtos automaticamente com o{' '}
-                <strong>seu código</strong> em sua própria vitrine (<code>/a/sualoja</code>).
-              </p>
+            <span className="text-[11px] font-bold uppercase leading-tight text-zinc-900 dark:text-zinc-50">
+              SEM INVESTIMENTO
+              <br />
+              INICIAL
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center rounded-2xl border border-[#DBDBDB] bg-white p-3.5 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
+              <PackageX className="h-6 w-6" />
             </div>
+            <span className="text-[11px] font-bold uppercase leading-tight text-zinc-900 dark:text-zinc-50">
+              SEM ESTOCAGEM DE
+              <br />
+              PRODUTOS
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center rounded-2xl border border-[#DBDBDB] bg-white p-3.5 text-center shadow-sm dark:border-[#262626] dark:bg-zinc-950">
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFE600] text-zinc-900 shadow-xs">
+              <Truck className="h-6 w-6" />
+            </div>
+            <span className="text-[11px] font-bold uppercase leading-tight text-zinc-900 dark:text-zinc-50">
+              SEM PREOCUPAÇÃO DE
+              <br />
+              ENTREGA
+            </span>
           </div>
         </div>
 
@@ -129,7 +148,7 @@ export default function ComoFuncionaPage() {
             Pronto para vender na sua cidade ou como afiliado?
           </p>
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            R$ 30,00/mês • Até 10 ofertas locais + Vitrine Afiliado ML • Todos os 5.570 municípios
+            30 dias grátis para começar • Depois R$ 30,00/mês • Até 10 ofertas locais + Vitrine Afiliado ML
           </p>
           <Link
             href="/account"
