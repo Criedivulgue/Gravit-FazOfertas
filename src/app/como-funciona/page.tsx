@@ -30,7 +30,7 @@ const STEPS = [
     number: '1',
     title: 'Crie sua conta e ative seus 30 dias grátis',
     description:
-      'Entre com Google ou E-mail/Senha e libere 30 dias gratuitos sem precisar passar pelo checkout. Depois do período grátis, a assinatura custa apenas R$ 30,00/mês via PIX ou Cartão no MercadoPago.',
+      'Entre com Google ou E-mail/Senha e libere 30 dias gratuitos sem precisar passar pelo checkout. Depois do período grátis, a assinatura custa apenas R$ 30,00/mês via PIX ou Cartão no MercadoPago, e cancele bastando no continuar.',
     icon: CreditCard,
   },
   {
