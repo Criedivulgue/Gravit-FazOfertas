@@ -203,8 +203,8 @@ export function OfferFeedClient({
           </div>
         </div>
 
-        {/* Tarja promocional de Afiliação (controlada pelo /admin) */}
-        {showPromoBanner ? (
+        {/* Tarja promocional de Afiliação (controlada pelo /admin, apenas na Home) */}
+        {showPromoBanner && !activeViewTab ? (
           <Link
             href="/como-funciona"
             className="mx-3 block overflow-hidden rounded-2xl border border-[#DBDBDB] shadow-sm transition hover:opacity-95 dark:border-[#262626] sm:mx-0"
