@@ -20,6 +20,7 @@ interface OfferFeedClientProps {
   initialCity?: GeographicCity | null;
   affiliateTag?: string;
   showPromoBanner?: boolean;
+  hideSellerBar?: boolean;
 }
 
 export function OfferFeedClient({
@@ -30,6 +31,7 @@ export function OfferFeedClient({
   initialCity = null,
   affiliateTag,
   showPromoBanner = false,
+  hideSellerBar = false,
 }: OfferFeedClientProps) {
   const [internalOffers, setInternalOffers] = useState<SerializedOffer[]>(
     initialInternalOffers
@@ -183,26 +185,6 @@ export function OfferFeedClient({
       ) : null}
 
       <div className="space-y-5 py-3 sm:px-4 sm:py-4">
-        {/* Ação rápida sempre visível para lojistas anunciarem */}
-        <div className="mx-3 rounded-2xl border border-[#DBDBDB] bg-white p-3.5 shadow-xs dark:border-[#262626] dark:bg-zinc-950 sm:mx-0">
-          <div className="flex items-center gap-2">
-            <Link
-              href="/account?new=1"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ig-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
-            >
-              <PlusSquare className="h-3.5 w-3.5" />
-              Publicar Oferta Agora
-            </Link>
-            <Link
-              href="/como-funciona"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-3.5 py-2 text-xs font-extrabold tracking-wide text-zinc-950 shadow-sm transition hover:brightness-95"
-            >
-              <Coins className="h-3.5 w-3.5" />
-              AFILIE-SE
-            </Link>
-          </div>
-        </div>
-
         {/* Tarja promocional de Afiliação (controlada pelo /admin, apenas na Home) */}
         {showPromoBanner && !activeViewTab ? (
           <Link

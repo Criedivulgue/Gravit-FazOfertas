@@ -128,6 +128,7 @@ export default async function AffiliateStorePage({
       </div>
 
       <OfferFeedClient
+        hideSellerBar
         initialInternalOffers={internalOffers}
         initialExternalOffers={externalPage.items}
         initialExternalHasMore={externalPage.hasMore}

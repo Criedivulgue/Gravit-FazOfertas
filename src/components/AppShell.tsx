@@ -120,6 +120,13 @@ export function AppShell({
             ) : null}
 
             <Link
+              href="/como-funciona"
+              className="inline-flex items-center gap-1 rounded-full border border-amber-400/70 bg-[#FFE600]/15 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-[#FFE600]/25 dark:border-[#FFE600]/40 dark:bg-[#FFE600]/10 dark:text-[#FFE600]"
+            >
+              Vender
+            </Link>
+
+            <Link
               href={user ? '/account' : '/login'}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition',
