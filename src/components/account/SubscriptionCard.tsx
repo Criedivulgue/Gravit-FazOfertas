@@ -17,6 +17,7 @@ import type { SerializedSubscription } from '@/lib/offers/serialize';
 interface SubscriptionCardProps {
   subscription: SerializedSubscription;
   userEmail: string;
+  isSuperAdmin?: boolean;
   getIdToken: () => Promise<string | null>;
   onPaymentCompleted: () => Promise<void>;
 }
@@ -33,6 +34,7 @@ function formatDatePtBR(ms?: number): string {
 export function SubscriptionCard({
   subscription,
   userEmail,
+  isSuperAdmin = false,
   getIdToken,
   onPaymentCompleted,
 }: SubscriptionCardProps) {
@@ -153,9 +155,9 @@ export function SubscriptionCard({
         {canUseFreeTrial ? (
           <button
             type="button"
-            disabled={activatingTrial}
+            disabled={isSuperAdmin || activatingTrial}
             onClick={() => void handleActivateTrial()}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activatingTrial ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -168,11 +170,12 @@ export function SubscriptionCard({
 
         <button
           type="button"
+          disabled={isSuperAdmin}
           onClick={() => {
             setCheckoutOpen((prev) => !prev);
             setError(null);
           }}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-ig-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-ig-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <CreditCard className="h-4 w-4" />
           Pagar / Renovar Mensalidade (R$ 30,00)

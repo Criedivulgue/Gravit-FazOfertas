@@ -348,6 +348,7 @@ function AccountContent() {
       <SubscriptionCard
         subscription={profile.subscription}
         userEmail={profile.email}
+        isSuperAdmin={profile.isSuperAdmin}
         getIdToken={getIdToken}
         onPaymentCompleted={loadAccount}
       />
