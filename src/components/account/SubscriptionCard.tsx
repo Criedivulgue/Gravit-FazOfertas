@@ -5,8 +5,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   CreditCard,
+  Loader2,
   Lock,
+  Sparkles,
 } from 'lucide-react';
+import { activateFreeTrial } from '@/app/actions/account';
 import { MercadoPagoCheckoutBox } from '@/components/account/MercadoPagoCheckoutBox';
 import { SUBSCRIPTION_PRICE_BRL } from '@/lib/offers/constants';
 import type { SerializedSubscription } from '@/lib/offers/serialize';
@@ -34,11 +37,37 @@ export function SubscriptionCard({
   onPaymentCompleted,
 }: SubscriptionCardProps) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [activatingTrial, setActivatingTrial] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { status, currentPeriodEndMs, daysOverdue, graceDaysRemaining } =
     subscription;
+  const canUseFreeTrial = status === 'none' && !currentPeriodEndMs;
+
+  async function handleActivateTrial() {
+    setError(null);
+    setFeedback(null);
+    const token = await getIdToken();
+    if (!token) {
+      setError('Sessão expirada. Faça login novamente.');
+      return;
+    }
+    setActivatingTrial(true);
+    try {
+      const res = await activateFreeTrial(token);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setFeedback(
+        '30 dias grátis ativados! Você já pode publicar até 10 ofertas na sua cidade e ativar sua vitrine de afiliado.'
+      );
+      await onPaymentCompleted();
+    } finally {
+      setActivatingTrial(false);
+    }
+  }
 
   return (
     <section className="rounded-2xl border border-[#DBDBDB] bg-white p-5 shadow-sm dark:border-[#262626] dark:bg-zinc-950">
@@ -120,7 +149,23 @@ export function SubscriptionCard({
         </div>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        {canUseFreeTrial ? (
+          <button
+            type="button"
+            disabled={activatingTrial}
+            onClick={() => void handleActivateTrial()}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {activatingTrial ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            Ativar 30 dias grátis (sem checkout)
+          </button>
+        ) : null}
+
         <button
           type="button"
           onClick={() => {

@@ -223,6 +223,38 @@ export default function AccountAffiliatePage() {
             Configurar minha Vitrine de Afiliado
           </h2>
 
+          {(() => {
+            const defaultTag = process.env.NEXT_PUBLIC_ML_AFFILIATE_TAG ?? '';
+            const params = new URLSearchParams(defaultTag);
+            const defaultWord = params.get('matt_word') ?? '';
+            const defaultTool = params.get('matt_tool') ?? '';
+            if (!defaultWord || !defaultTool) return null;
+            return (
+              <div className="mb-4 rounded-xl border border-[#FFE600]/60 bg-[#FFE600]/10 p-3.5 text-xs text-zinc-700 dark:text-zinc-200">
+                <p className="font-semibold text-zinc-900 dark:text-zinc-50">
+                  Ainda não tem seu código de afiliado Mercado Livre?
+                </p>
+                <p className="mt-1 leading-relaxed">
+                  Use o código padrão abaixo apenas para ativar e destravar sua
+                  vitrine agora. Quando você tiver seu próprio código no Mercado
+                  Livre, volte aqui, substitua e comece a gerar renda por
+                  comissões oferecendo milhares de produtos.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMattWord(defaultWord);
+                    setMattTool(defaultTool);
+                  }}
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#FFE600] px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-xs transition hover:brightness-95"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Usar código padrão por enquanto
+                </button>
+              </div>
+            );
+          })()}
+
           {error ? (
             <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
               {error}

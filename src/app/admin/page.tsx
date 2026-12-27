@@ -743,6 +743,53 @@ export default function SuperAdminPage() {
                   </label>
                 ) : null}
 
+                <div>
+                  <span className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    Modelos prontos (preenchimento rápido)
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMsgType('info');
+                        setMsgTitle('Bem-vindo ao FazOfertas! Seus 30 dias grátis estão liberados');
+                        setMsgBody(
+                          'Olá! Que bom ter sua loja no FazOfertas. Você já pode ativar seus 30 dias grátis (sem cartão) na página Minha Conta e publicar até 10 ofertas na sua cidade com botão direto para o seu WhatsApp!'
+                        );
+                      }}
+                      className="rounded-lg border border-[#DBDBDB] bg-[#FAFAFA] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 transition hover:border-[#E1306C] hover:text-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-300"
+                    >
+                      Boas-vindas + 30 dias grátis
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMsgType('info');
+                        setMsgTitle('Ative sua Vitrine de Afiliado Mercado Livre');
+                        setMsgBody(
+                          'Você já pode ativar sua vitrine própria (/a/sualoja) na aba Afiliado ML da sua conta! Se ainda não tiver seu código do Mercado Livre, use o código padrão de demonstração com 1 clique para destravar e testar agora mesmo.'
+                        );
+                      }}
+                      className="rounded-lg border border-[#DBDBDB] bg-[#FAFAFA] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 transition hover:border-[#E1306C] hover:text-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-300"
+                    >
+                      Ativar Vitrine Afiliado ML
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMsgType('info');
+                        setMsgTitle('Seja o primeiro lojista da sua cidade e ganhe 10 Créditos IA');
+                        setMsgBody(
+                          'Sua cidade ainda está sem ofertas locais publicadas! Ative seu acesso gratuito de 30 dias, publique sua primeira oferta e ganhe 10 Créditos IA para pesquisas avançadas.'
+                        );
+                      }}
+                      className="rounded-lg border border-[#DBDBDB] bg-[#FAFAFA] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 transition hover:border-[#E1306C] hover:text-[#E1306C] dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-300"
+                    >
+                      Primeiro Lojista da Cidade
+                    </button>
+                  </div>
+                </div>
+
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Tipo do Aviso

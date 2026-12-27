@@ -344,3 +344,59 @@ export async function checkEmailHasGoogleOnly(
     return false;
   }
 }
+
+export async function activateFreeTrial(
+  idToken: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    const userRef = adminDb.collection('users').doc(decoded.uid);
+    const snap = await userRef.get();
+    const data = snap.data() as
+      | {
+          subscription?: {
+            status?: string;
+            trialUsed?: boolean;
+            currentPeriodEnd?: unknown;
+          };
+        }
+      | undefined;
+
+    const sub = data?.subscription;
+    if (sub?.status && sub.status !== 'none') {
+      return {
+        ok: false,
+        error: 'Sua conta já possui ou já teve uma assinatura ativa.',
+      };
+    }
+    if (sub?.trialUsed || sub?.currentPeriodEnd) {
+      return {
+        ok: false,
+        error: 'O período promocional de 30 dias grátis já foi utilizado nesta conta.',
+      };
+    }
+
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+    const periodEnd = new Date(Date.now() + thirtyDaysMs);
+
+    await userRef.set(
+      {
+        subscription: {
+          status: 'active',
+          currentPeriodEnd: periodEnd,
+          trialUsed: true,
+        },
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    return { ok: true };
+  } catch (error) {
+    console.error('[actions/account] activateFreeTrial erro:', error);
+    return {
+      ok: false,
+      error: 'Não foi possível ativar os 30 dias grátis agora.',
+    };
+  }
+}
