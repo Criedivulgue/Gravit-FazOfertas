@@ -226,7 +226,7 @@ export function OfferFeedClient({
             <h3 className="text-lg font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-xl">
               {activeCity
                 ? `Nenhuma oferta local em ${activeCity.city}/${activeCity.uf} ainda`
-                : 'Nenhuma oferta local publicada ainda'}
+                : 'OPORTUNIDADE - Seja o 1º a publicar nesta cidade!'}
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
               Seja o <strong>primeiro lojista</strong> a publicar aqui e ganhe{' '}
