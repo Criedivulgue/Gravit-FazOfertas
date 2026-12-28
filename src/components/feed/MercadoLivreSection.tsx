@@ -211,7 +211,7 @@ export function MercadoLivreSection({
                     onClick={() => trackMlClick(offer, targetPermalink)}
                     className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FFE600] px-5 py-2.5 text-sm font-bold text-zinc-900 shadow-xs transition hover:brightness-95"
                   >
-                    Ver
+                    Comprar
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
