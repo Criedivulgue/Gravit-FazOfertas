@@ -363,11 +363,10 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setActiveTab('finance')}
-            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${
-              activeTab === 'finance'
+            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${activeTab === 'finance'
                 ? 'bg-ig-gradient text-white shadow-sm'
                 : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-900'
-            }`}
+              }`}
           >
             <DollarSign className="h-3.5 w-3.5" />
             Financeiro
@@ -376,11 +375,10 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setActiveTab('messages')}
-            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${
-              activeTab === 'messages'
+            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${activeTab === 'messages'
                 ? 'bg-ig-gradient text-white shadow-sm'
                 : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-900'
-            }`}
+              }`}
           >
             <Mail className="h-3.5 w-3.5" />
             Mensagens
@@ -389,11 +387,10 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setActiveTab('ml')}
-            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${
-              activeTab === 'ml'
+            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${activeTab === 'ml'
                 ? 'bg-ig-gradient text-white shadow-sm'
                 : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-900'
-            }`}
+              }`}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             Vitrine ML
@@ -484,11 +481,10 @@ export default function SuperAdminPage() {
                     setTogglingBanner(false);
                   })();
                 }}
-                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition disabled:opacity-60 ${
-                  promoBannerEnabled
+                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition disabled:opacity-60 ${promoBannerEnabled
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                     : 'border border-[#DBDBDB] bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:border-[#262626] dark:bg-zinc-900 dark:text-zinc-200'
-                }`}
+                  }`}
               >
                 {togglingBanner
                   ? 'Salvando...'
@@ -517,7 +513,7 @@ export default function SuperAdminPage() {
 
               {mlClicks.recent.length > 0 ? (
                 <div className="mt-3 space-y-1.5">
-                  {mlClicks.recent.slice(0, 6).map((c) => (
+                  {mlClicks.recent.slice(0, 15).map((c) => (
                     <div
                       key={c.id}
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#DBDBDB] bg-[#FAFAFA] px-3 py-2 text-[11px] dark:border-[#262626] dark:bg-zinc-900"
@@ -567,11 +563,10 @@ export default function SuperAdminPage() {
                       key={val}
                       type="button"
                       onClick={() => setStatusFilter(val)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                        statusFilter === val
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${statusFilter === val
                           ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
                           : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300'
-                      }`}
+                        }`}
                     >
                       {label}
                     </button>
@@ -676,11 +671,10 @@ export default function SuperAdminPage() {
                             {p.userName || p.userEmail || p.userId}
                           </p>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                              p.purchaseType === 'ai_credits'
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.purchaseType === 'ai_credits'
                                 ? 'bg-pink-50 text-[#E1306C] dark:bg-pink-950/50 dark:text-pink-300'
                                 : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
-                            }`}
+                              }`}
                           >
                             {p.purchaseType === 'ai_credits'
                               ? `Pacote +${p.creditsGranted ?? 100} IA`
@@ -729,22 +723,20 @@ export default function SuperAdminPage() {
                   <button
                     type="button"
                     onClick={() => setTargetType('all')}
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                      targetType === 'all'
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${targetType === 'all'
                         ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40'
                         : 'border-[#DBDBDB] text-zinc-600 dark:border-[#262626] dark:text-zinc-300'
-                    }`}
+                      }`}
                   >
                     Todos os usuários
                   </button>
                   <button
                     type="button"
                     onClick={() => setTargetType('user')}
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                      targetType === 'user'
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${targetType === 'user'
                         ? 'border-[#E1306C] bg-pink-50 text-[#E1306C] dark:bg-pink-950/40'
                         : 'border-[#DBDBDB] text-zinc-600 dark:border-[#262626] dark:text-zinc-300'
-                    }`}
+                      }`}
                   >
                     Usuário específico
                   </button>
