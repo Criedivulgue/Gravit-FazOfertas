@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   ChevronDown,
   ExternalLink,
@@ -195,14 +196,12 @@ export function MercadoLivreSection({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  {offer.isBestSeller ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                      <Flame className="h-3.5 w-3.5" />
-                      Mais Vendido
-                    </span>
-                  ) : (
-                    <span />
-                  )}
+                  <Link
+                    href="/como-funciona"
+                    className="inline-flex shrink-0 items-center justify-center rounded-xl border border-amber-400/70 bg-[#FFE600]/15 px-4 py-2.5 text-sm font-bold text-amber-800 transition hover:bg-[#FFE600]/25 dark:border-[#FFE600]/40 dark:bg-[#FFE600]/10 dark:text-[#FFE600]"
+                  >
+                    Vender
+                  </Link>
 
                   <a
                     href={targetPermalink}

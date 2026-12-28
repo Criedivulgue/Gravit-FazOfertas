@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
+  ArrowLeft,
   Clock,
   Coins,
   CreditCard,
@@ -60,7 +61,14 @@ export default function ComoFuncionaPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        <div className="rounded-2xl border border-[#FFE600]/60 bg-white p-6 text-center shadow-sm dark:bg-zinc-950">
+        <div className="relative rounded-2xl border border-[#FFE600]/60 bg-white p-6 text-center shadow-sm dark:bg-zinc-950">
+          <Link
+            href="/"
+            className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-lg border border-[#DBDBDB] px-2.5 py-1 text-xs font-semibold text-zinc-600 transition hover:border-[#E1306C] hover:text-[#E1306C] dark:border-[#262626] dark:text-zinc-300"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Voltar
+          </Link>
           <BrandLogo size={48} className="mx-auto mb-3 h-12 w-12 rounded-2xl" />
           <span className="inline-flex items-center gap-1 rounded-full bg-[#FFE600] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-zinc-900">
             <Sparkles className="h-3 w-3" />
