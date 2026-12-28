@@ -186,7 +186,11 @@ export function OfferFeedClient({
 
       <div className="space-y-5 py-3 sm:px-4 sm:py-4">
         {/* Tarja promocional de Afiliação (controlada pelo /admin, apenas na Home) */}
-        {showPromoBanner && !activeViewTab ? (
+        {showPromoBanner &&
+        !activeViewTab &&
+        !externalQueryUsed &&
+        !externalCategoryId &&
+        !assistantTip ? (
           <div className="mx-3 overflow-hidden rounded-2xl border border-[#DBDBDB] shadow-sm dark:border-[#262626] sm:mx-0">
             <img
               src="/tarja.jpg"
