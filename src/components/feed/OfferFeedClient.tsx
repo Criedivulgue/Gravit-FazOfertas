@@ -187,16 +187,13 @@ export function OfferFeedClient({
       <div className="space-y-5 py-3 sm:px-4 sm:py-4">
         {/* Tarja promocional de Afiliação (controlada pelo /admin, apenas na Home) */}
         {showPromoBanner && !activeViewTab ? (
-          <Link
-            href="/como-funciona"
-            className="mx-3 block overflow-hidden rounded-2xl border border-[#DBDBDB] shadow-sm transition hover:opacity-95 dark:border-[#262626] sm:mx-0"
-          >
+          <div className="mx-3 overflow-hidden rounded-2xl border border-[#DBDBDB] shadow-sm dark:border-[#262626] sm:mx-0">
             <img
               src="/tarja.jpg"
               alt="Seja um Afiliado FazOfertas"
               className="h-auto w-full object-cover"
             />
-          </Link>
+          </div>
         ) : null}
 
         {/* BLOCO 1 (TOPO — PRIORIDADE SOBERANA): OFERTAS LOCAIS DA CASA */}
