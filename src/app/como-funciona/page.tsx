@@ -85,7 +85,7 @@ export default function ComoFuncionaPage() {
             <strong className="text-zinc-900 dark:text-zinc-100">
               Afiliado Mercado Livre
             </strong>{' '}
-            (<code>/a/sualoja</code>) para ganhar comissões de até 20%,
+            (<code>/a/sualoja</code>) para ganhar comissões de até 8%,
           </p>
         </div>
 
